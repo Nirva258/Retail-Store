@@ -1,22 +1,35 @@
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import React from 'react';
+import Navbar from './components/Navbar';
+import Hero from './components/Home';
+import Products from './components/Products';
+import Story from './components/Story';
+import Footer from './components/Footer';
+import './App.css';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import Home from './pages/Home';
+import { Routes, Route } from 'react-router-dom';
 
 function App() {
   return (
-    <Router>
-      <nav className="bg-gray-800 p-4 text-white">
-        <Link to="/" className="mr-4">Home</Link>
-        <Link to="/login" className="mr-4">Login</Link>
-        <Link to="/signup">Signup</Link>
-      </nav>
+    <div className="app">
+      <Navbar />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <Hero />
+              <Products />
+              <Story />
+            </>
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Routes>
-    </Router>
+      <Footer />
+    </div>
   );
 }
+
 export default App;

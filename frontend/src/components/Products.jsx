@@ -7,18 +7,21 @@ function Products() {
       name: 'Elegant Summer Dress',
       description: 'Crafted with sustainable fabrics for effortless style.',
       price: '$89',
+      image: 'https://via.placeholder.com/300x250?text=Elegant+Dress',
     },
     {
       id: 2,
       name: 'Casual Linen Blouse',
       description: 'Breathable and versatile for everyday wear.',
       price: '$65',
+      image: 'https://via.placeholder.com/300x250?text=Casual+Blouse',
     },
     {
       id: 3,
       name: 'Wide-Leg Trousers',
       description: 'Flowing silhouette inspired by Parisian ease.',
       price: '$120',
+      image: 'https://via.placeholder.com/300x250?text=Wide-Leg+Pants',
     },
   ];
 
