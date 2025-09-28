@@ -3,17 +3,22 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const { PrismaClient } = require("./generated/prisma");   
+const { PrismaClient } = require('../prisma/src/generated/prisma');
+
 const authRoutes = require("./routes/authRoutes");
 
 const prisma = new PrismaClient();
 const app = express();
 
+// Middleware
+app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(express.json());
 // Middleware to attach prisma to request object
 app.use((req, res, next) => {
   req.prisma = prisma;
   next();
 });
+
 
 app.use(express.json());
 app.use(cors());
