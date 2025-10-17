@@ -126,7 +126,8 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   password_hash: 'password_hash',
   role: 'role',
-  created_at: 'created_at'
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.OrderScalarFieldEnum = {
@@ -134,7 +135,8 @@ exports.Prisma.OrderScalarFieldEnum = {
   user_id: 'user_id',
   total: 'total',
   status: 'status',
-  created_at: 'created_at'
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.OrderItemScalarFieldEnum = {
@@ -142,7 +144,8 @@ exports.Prisma.OrderItemScalarFieldEnum = {
   order_id: 'order_id',
   product_id: 'product_id',
   quantity: 'quantity',
-  price: 'price'
+  price: 'price',
+  created_at: 'created_at'
 };
 
 exports.Prisma.ProductScalarFieldEnum = {
@@ -151,7 +154,12 @@ exports.Prisma.ProductScalarFieldEnum = {
   description: 'description',
   price: 'price',
   stock: 'stock',
-  created_at: 'created_at'
+  category: 'category',
+  size: 'size',
+  color: 'color',
+  image_url: 'image_url',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.ReviewScalarFieldEnum = {
@@ -160,15 +168,28 @@ exports.Prisma.ReviewScalarFieldEnum = {
   product_id: 'product_id',
   rating: 'rating',
   comment: 'comment',
-  created_at: 'created_at'
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.PaymentScalarFieldEnum = {
   id: 'id',
   order_id: 'order_id',
   amount: 'amount',
+  payment_method: 'payment_method',
+  transaction_id: 'transaction_id',
   status: 'status',
-  created_at: 'created_at'
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.CartItemScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  product_id: 'product_id',
+  quantity: 'quantity',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.SortOrder = {
@@ -193,7 +214,8 @@ exports.Prisma.ModelName = {
   OrderItem: 'OrderItem',
   Product: 'Product',
   Review: 'Review',
-  Payment: 'Payment'
+  Payment: 'Payment',
+  CartItem: 'CartItem'
 };
 
 /**
