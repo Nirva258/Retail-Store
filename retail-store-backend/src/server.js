@@ -5,6 +5,16 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const { PrismaClient } = require('../prisma/src/generated/prisma');
 
+// Import security middleware
+const { 
+  sanitizeInput, 
+  sqlInjectionProtection, 
+  csrfProtection,
+  authRateLimit,
+  cartRateLimit,
+  reviewRateLimit
+} = require("./middleware/security");
+
 // Import routes
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
@@ -36,16 +46,21 @@ app.use(cors({
   credentials: true
 }));
 
-// Rate limiting
+// Rate limiting - More lenient for development
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: process.env.NODE_ENV === 'production' ? 100 : 1000, // 1000 requests in dev, 100 in production
   message: "Too many requests from this IP, please try again later.",
   standardHeaders: true,
   legacyHeaders: false,
 });
 
 app.use(limiter);
+
+// Security middleware
+app.use(sanitizeInput);
+app.use(sqlInjectionProtection);
+app.use(csrfProtection);
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));

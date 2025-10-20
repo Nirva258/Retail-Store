@@ -1,17 +1,64 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { generateId, announceToScreenReader, handleKeyDown, ariaLabels } from '../utils/accessibility';
 
 // Navigation bar component
 function Navbar() {
   const currentPath = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [skipLinkId] = useState(() => generateId('jump-link'));
+  const [navId] = useState(() => generateId('top-nav'));
+  const [mobileMenuId] = useState(() => generateId('phone-menu'));
+
+  // Close mobile menu on escape key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+        announceToScreenReader('Navigation menu closed');
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isMobileMenuOpen]);
 
   return (
-    <nav className="bg-white shadow-lg border-b border-gray-200" style={{
-      backgroundColor: 'white',
-      boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
-      borderBottom: '1px solid #e5e7eb',
-      padding: '1rem 0'
-    }}>
+    <>
+      {/* Skip to content link */}
+      <a 
+        href="#main-content" 
+        className="jump-to-content"
+        id={skipLinkId}
+        style={{
+          position: 'absolute',
+          top: '-40px',
+          left: '6px',
+          background: '#000',
+          color: '#fff',
+          padding: '8px',
+          textDecoration: 'none',
+          zIndex: 1000,
+          borderRadius: '4px'
+        }}
+        onFocus={(e) => e.target.style.top = '6px'}
+        onBlur={(e) => e.target.style.top = '-40px'}
+      >
+        Skip to main content
+      </a>
+
+      <nav 
+        id={navId}
+        className="bg-white shadow-lg border-b border-gray-200" 
+        role="navigation"
+        aria-label="Main navigation"
+        style={{
+          backgroundColor: 'white',
+          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+          borderBottom: '1px solid #e5e7eb',
+          padding: '1rem 0'
+        }}
+      >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style={{
         maxWidth: '80rem',
         margin: '0 auto',
@@ -178,6 +225,9 @@ function Navbar() {
               <button
                 type="button"
                 className="text-gray-700 hover:text-amber-700 focus:outline-none focus:text-amber-700"
+                aria-label={isMobileMenuOpen ? ariaLabels.closeMenu : ariaLabels.openMenu}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls={mobileMenuId}
                 style={{
                   color: '#374151',
                   background: 'none',
@@ -185,6 +235,16 @@ function Navbar() {
                   cursor: 'pointer',
                   padding: '0.5rem'
                 }}
+                onClick={() => {
+                  setIsMobileMenuOpen(!isMobileMenuOpen);
+                  announceToScreenReader(isMobileMenuOpen ? 'Navigation menu closed' : 'Navigation menu opened');
+                }}
+                onKeyDown={(e) => handleKeyDown(e, 
+                  () => {
+                    setIsMobileMenuOpen(!isMobileMenuOpen);
+                    announceToScreenReader(isMobileMenuOpen ? 'Navigation menu closed' : 'Navigation menu opened');
+                  }
+                )}
               >
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{height: '1.5rem', width: '1.5rem'}}>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />

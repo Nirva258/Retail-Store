@@ -134,7 +134,7 @@ router.get("/stats", authMiddleware, async (req, res) => {
 
     res.json({
       orderCount,
-      totalSpent: orderCount._sum.total || 0,
+      totalSpent: totalSpent._sum.total || 0,
       reviewCount
     });
   } catch (error) {

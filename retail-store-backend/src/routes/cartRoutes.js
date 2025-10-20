@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { authMiddleware } = require("../middleware/auth");
+const { cartRateLimit } = require("../middleware/security");
 
 // Get user's cart
 router.get("/", authMiddleware, async (req, res) => {
@@ -48,7 +49,7 @@ router.get("/", authMiddleware, async (req, res) => {
 });
 
 // Add item to cart
-router.post("/add", authMiddleware, async (req, res) => {
+router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
   try {
     const { product_id, quantity = 1 } = req.body;
 

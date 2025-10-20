@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { authMiddleware, adminMiddleware } = require("../middleware/auth");
+const { validateReview, reviewRateLimit } = require("../middleware/security");
 
 // Get reviews for a product
 router.get("/product/:product_id", async (req, res) => {
@@ -85,7 +86,7 @@ router.get("/user", authMiddleware, async (req, res) => {
 });
 
 // Create review
-router.post("/", authMiddleware, async (req, res) => {
+router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, res) => {
   try {
     const { product_id, rating, comment } = req.body;
 

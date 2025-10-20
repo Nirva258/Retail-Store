@@ -1,11 +1,12 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { validateRegistration, validateLogin, authRateLimit } = require("../middleware/security");
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
 
 // Register
-router.post("/register", async (req, res, next) => {
+router.post("/register", authRateLimit, validateRegistration, async (req, res, next) => {
   const { name, email, password } = req.body;
   try {
     const existingUser = await req.prisma.user.findUnique({ where: { email } });
@@ -24,7 +25,7 @@ router.post("/register", async (req, res, next) => {
 });
 
 // Login
-router.post("/login", async (req, res, next) => {
+router.post("/login", authRateLimit, validateLogin, async (req, res, next) => {
   const { email, password } = req.body;
   try {
     const user = await req.prisma.user.findUnique({ where: { email } });
