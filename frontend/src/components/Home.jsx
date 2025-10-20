@@ -9,10 +9,10 @@ function Hero() {
 
   const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
   return (
-    <section id="home" className="hero">
+    <section id="main-section" className="banner">
       <h1>IRVA</h1>
       <p>Where individuality meets intention. Timeless pieces for the modern, conscious wearer.</p>
-      <a href="#shop" className="cta">Shop the Collection</a>
+      <a href="#shop" className="shop-btn">Shop the Collection</a>
       <p>{randomQuote}</p>
     </section>
   );
