@@ -1,14 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { generateId, announceToScreenReader, handleKeyDown, ariaLabels } from '../utils/accessibility';
+import { useAuth } from '../contexts/AuthContext';
 
 // Navigation bar component
 function Navbar() {
   const currentPath = useLocation();
+  const navigate = useNavigate();
+  const { user, logout, isAuthenticated } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [skipLinkId] = useState(() => generateId('jump-link'));
   const [navId] = useState(() => generateId('top-nav'));
   const [mobileMenuId] = useState(() => generateId('phone-menu'));
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+    announceToScreenReader('You have been logged out');
+  };
 
   // Close mobile menu on escape key
   useEffect(() => {
@@ -129,46 +138,101 @@ function Navbar() {
               >
                 Shop
               </Link>
-              <Link
-                to="/login"
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-                  currentPath.pathname === '/login' 
-                    ? 'text-amber-700 bg-amber-50' 
-                    : 'text-gray-700 hover:text-amber-700 hover:bg-amber-50'
-                }`}
-                style={{
-                  padding: '0.5rem 0.75rem',
-                  borderRadius: '0.375rem',
-                  fontSize: '0.875rem',
-                  fontWeight: '500',
-                  textDecoration: 'none',
-                  transition: 'color 0.2s',
-                  color: currentPath.pathname === '/login' ? '#b45309' : '#374151',
-                  backgroundColor: currentPath.pathname === '/login' ? '#fef3c7' : 'transparent'
-                }}
-              >
-                Login
-              </Link>
-              <Link
-                to="/signup"
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-                  currentPath.pathname === '/signup' 
-                    ? 'text-amber-700 bg-amber-50' 
-                    : 'text-gray-700 hover:text-amber-700 hover:bg-amber-50'
-                }`}
-                style={{
-                  padding: '0.5rem 0.75rem',
-                  borderRadius: '0.375rem',
-                  fontSize: '0.875rem',
-                  fontWeight: '500',
-                  textDecoration: 'none',
-                  transition: 'color 0.2s',
-                  color: currentPath.pathname === '/signup' ? '#b45309' : '#374151',
-                  backgroundColor: currentPath.pathname === '/signup' ? '#fef3c7' : 'transparent'
-                }}
-              >
-                Sign Up
-              </Link>
+              {/* Conditional rendering based on authentication */}
+              {!isAuthenticated ? (
+                <>
+                  <Link
+                    to="/login"
+                    className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                      currentPath.pathname === '/login' 
+                        ? 'text-amber-700 bg-amber-50' 
+                        : 'text-gray-700 hover:text-amber-700 hover:bg-amber-50'
+                    }`}
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderRadius: '0.375rem',
+                      fontSize: '0.875rem',
+                      fontWeight: '500',
+                      textDecoration: 'none',
+                      transition: 'color 0.2s',
+                      color: currentPath.pathname === '/login' ? '#b45309' : '#374151',
+                      backgroundColor: currentPath.pathname === '/login' ? '#fef3c7' : 'transparent'
+                    }}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/signup"
+                    className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                      currentPath.pathname === '/signup' 
+                        ? 'text-amber-700 bg-amber-50' 
+                        : 'text-gray-700 hover:text-amber-700 hover:bg-amber-50'
+                    }`}
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderRadius: '0.375rem',
+                      fontSize: '0.875rem',
+                      fontWeight: '500',
+                      textDecoration: 'none',
+                      transition: 'color 0.2s',
+                      color: currentPath.pathname === '/signup' ? '#b45309' : '#374151',
+                      backgroundColor: currentPath.pathname === '/signup' ? '#fef3c7' : 'transparent'
+                    }}
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <span className="px-3 py-2 text-sm font-medium text-gray-700" style={{
+                    padding: '0.5rem 0.75rem',
+                    fontSize: '0.875rem',
+                    fontWeight: '500',
+                    color: '#374151'
+                  }}>
+                    Welcome, {user?.name}
+                  </span>
+                  <Link
+                    to="/orders"
+                    className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                      currentPath.pathname === '/orders' 
+                        ? 'text-amber-700 bg-amber-50' 
+                        : 'text-gray-700 hover:text-amber-700 hover:bg-amber-50'
+                    }`}
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderRadius: '0.375rem',
+                      fontSize: '0.875rem',
+                      fontWeight: '500',
+                      textDecoration: 'none',
+                      transition: 'color 0.2s',
+                      color: currentPath.pathname === '/orders' ? '#b45309' : '#374151',
+                      backgroundColor: currentPath.pathname === '/orders' ? '#fef3c7' : 'transparent'
+                    }}
+                  >
+                    Orders
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="px-3 py-2 rounded-md text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 transition-colors duration-200"
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderRadius: '0.375rem',
+                      fontSize: '0.875rem',
+                      fontWeight: '500',
+                      backgroundColor: '#d97706',
+                      color: 'white',
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'background-color 0.2s'
+                    }}
+                    onMouseOver={(e) => e.target.style.backgroundColor = '#b45309'}
+                    onMouseOut={(e) => e.target.style.backgroundColor = '#d97706'}
+                  >
+                    Logout
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -255,6 +319,7 @@ function Navbar() {
         </div>
       </div>
     </nav>
+    </>
   );
 }
 

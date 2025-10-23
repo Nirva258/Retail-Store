@@ -8,6 +8,7 @@ function Hero() {
   ];
 
   const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+  
   return (
     <section id="main-section" className="banner">
       <h1>IRVA</h1>
