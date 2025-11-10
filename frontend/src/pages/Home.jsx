@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { generateId, announceToScreenReader, ariaLabels } from '../utils/accessibility';
 
 function Home() {
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [heroSectionId] = useState(() => generateId('hero-section'));
-  const [categorySectionId] = useState(() => generateId('category-section'));
   
   const rotatingTexts = [
     {
@@ -79,16 +76,11 @@ function Home() {
     };
   }, [rotatingTexts.length]);
   return (
-    <div className="full-height bg-white" id="main-content" role="main" aria-label="Main content">
+    <div className="min-h-screen bg-white">
       {/* Hero Banner */}
-      <section 
-        id={heroSectionId}
-        className="hero-section flex" 
-        style={{display: 'flex', height: '100vh'}}
-        aria-label="Hero banner with featured content"
-      >
+      <section className="h-screen flex" style={{display: 'flex', height: '100vh'}}>
         {/* Left Side - Image */}
-        <div className="image-half relative overflow-hidden" style={{
+        <div className="w-1/2 relative overflow-hidden" style={{
           width: '50%',
           height: '100vh',
           display: 'block'
@@ -106,7 +98,7 @@ function Home() {
         </div>
         
         {/* Right Side - Headline + Text + Button */}
-        <div className="text-half flex items-center justify-center" style={{
+        <div className="w-1/2 flex items-center justify-center" style={{
           background: 'linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%)',
           minHeight: '100vh',
           width: '50%',
@@ -114,18 +106,18 @@ function Home() {
           alignItems: 'center',
           justifyContent: 'center'
         }}>
-          <div className="content-center w-full px-8">
-            <h1 className="main-title font-bold text-gray-900 mb-6 leading-tight transition-all duration-500">
+          <div className="text-center w-full px-8">
+            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight transition-all duration-500">
               {rotatingTexts[currentTextIndex].heading}
             </h1>
-            <p className="subtitle text-gray-600 mb-8 transition-all duration-500">
+            <p className="text-xl text-gray-600 mb-8 transition-all duration-500">
               {rotatingTexts[currentTextIndex].description}
             </p>
             
             {/* CTA Button */}
-              <Link 
-                to="/products" 
-              className="btn-shop inline-flex items-center justify-center"
+            <Link 
+              to="/products" 
+              className="inline-flex items-center justify-center"
               style={{
                 background: '#000000',
                 color: 'white',
@@ -153,181 +145,278 @@ function Home() {
               }}
             >
               SHOP NOW
-              </Link>
-          </div>
-        </div>
-      </section>
-
-             {/* Category Highlights */}
-             <section 
-               id={categorySectionId}
-               className="categories-section py-16 bg-white"
-               aria-label="Product categories"
-             >
-               <div className="wrapper mx-auto px-4">
-                 <div className="title-wrapper">
-                   <h2 className="font-bold mb-10" style={{ fontSize: '32px', color: '#111' }}>
-                     Shop by Category
-                   </h2>
-                 </div>
-                 
-                 <div className="category-grid grid-cols-3 gap-6 max-w-4xl mx-auto">
-                   {[
-                     { 
-                       name: 'Men', 
-                       image: categoryImages.Men[currentImageIndex]
-                     },
-                     { 
-                       name: 'Women', 
-                       image: categoryImages.Women[currentImageIndex]
-                     },
-                     { 
-                       name: 'Kids', 
-                       image: categoryImages.Kids[currentImageIndex]
-                     },
-                     { 
-                       name: 'Shoes', 
-                       image: categoryImages.Shoes[currentImageIndex]
-                     },
-                     { 
-                       name: 'Accessories', 
-                       image: categoryImages.Accessories[currentImageIndex]
-                     },
-                     { 
-                       name: 'Sale', 
-                       image: categoryImages.Sale[currentImageIndex]
-                     }
-                   ].map((category, index) => (
-                     <Link 
-                       key={index}
-                       to={`/products?category=${category.name.toLowerCase()}`}
-                       className="category-item group relative overflow-hidden bg-gray-100 hover:scale-105 transition-all duration-500 ease-in-out cursor-pointer shadow-sm hover:shadow-md"
-                       style={{
-                         transform: 'scale(1)',
-                         transition: 'transform 0.4s ease, opacity 0.4s ease, box-shadow 0.3s ease',
-                         borderRadius: '16px',
-                         height: '300px'
-                       }}
-                       onMouseEnter={(e) => {
-                         e.currentTarget.style.transform = 'scale(1.05)';
-                       }}
-                       onMouseLeave={(e) => {
-                         e.currentTarget.style.transform = 'scale(1)';
-                       }}
-                     >
-                       <img 
-                         src={category.image} 
-                         alt={category.name}
-                         className="category-img w-full h-full object-cover transition-transform duration-500 ease-in-out"
-                         style={{
-                           transform: 'scale(1)',
-                           transition: 'transform 0.5s ease'
-                         }}
-                         onMouseEnter={(e) => {
-                           e.target.style.transform = 'scale(1.05)';
-                         }}
-                         onMouseLeave={(e) => {
-                           e.target.style.transform = 'scale(1)';
-                         }}
-                       />
-                       
-                     </Link>
-                   ))}
-                 </div>
-               </div>
-             </section>
-
-      {/* Quick Categories */}
-      <section className="quick-cats py-12 bg-white">
-        <div className="wrapper mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-              Shop by Category
-            </h2>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { name: 'Dresses', image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=300&h=300&fit=crop' },
-              { name: 'Tops', image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=300&h=300&fit=crop' },
-              { name: 'Bottoms', image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=300&h=300&fit=crop' },
-              { name: 'Outerwear', image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=300&h=300&fit=crop' }
-            ].map((category, index) => (
-              <Link 
-                key={index}
-                to="/products" 
-                className="group relative overflow-hidden rounded-xl aspect-square bg-gray-100"
-              >
-                <img 
-                  src={category.image} 
-                  alt={category.name}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-black/20" />
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <h3 className="text-lg font-semibold">{category.name}</h3>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Products Section */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-              Trending Now
-            </h2>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { 
-                name: 'Elegant Summer Dress', 
-                price: '$89.99', 
-                image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=300&h=400&fit=crop'
-              },
-              { 
-                name: 'Casual Linen Blouse', 
-                price: '$65.99', 
-                image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=300&h=400&fit=crop'
-              },
-              { 
-                name: 'Wide-Leg Trousers', 
-                price: '$120.99', 
-                image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=300&h=400&fit=crop'
-              }
-            ].map((product, index) => (
-              <div key={index} className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
-                <div className="relative overflow-hidden">
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-4">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{product.name}</h3>
-                  <p className="text-xl font-bold text-gray-900">{product.price}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          <div className="text-center mt-8">
-            <Link 
-              to="/products" 
-              className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg hover:from-pink-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl"
-            >
-              View All Products
             </Link>
           </div>
         </div>
       </section>
 
-          {/* Stats Section */}
+      {/* Shop by Category Section */}
+      <section style={{
+        padding: '80px 0',
+        background: 'linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fef3c7 100%)',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        {/* Decorative background elements */}
+        <div style={{
+          position: 'absolute',
+          top: '10%',
+          left: '5%',
+          width: '200px',
+          height: '200px',
+          background: 'radial-gradient(circle, rgba(251, 191, 36, 0.15) 0%, transparent 70%)',
+          borderRadius: '50%',
+          filter: 'blur(40px)'
+        }} />
+        <div style={{
+          position: 'absolute',
+          bottom: '20%',
+          right: '10%',
+          width: '300px',
+          height: '300px',
+          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%)',
+          borderRadius: '50%',
+          filter: 'blur(60px)'
+        }} />
+        
+        <div className="container mx-auto px-4" style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 1rem', position: 'relative', zIndex: 1 }}>
+          <div className="text-center mb-16">
+            <div style={{
+              display: 'inline-block',
+              padding: '8px 24px',
+              background: 'rgba(255, 255, 255, 0.8)',
+              borderRadius: '50px',
+              marginBottom: '1rem',
+              fontSize: '0.875rem',
+              fontWeight: '600',
+              color: '#d97706',
+              letterSpacing: '1px',
+              textTransform: 'uppercase'
+            }}>
+              ✨ Discover Your Style
+            </div>
+            <h2 style={{
+              fontSize: '3.5rem',
+              fontWeight: '900',
+              background: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              marginBottom: '1rem',
+              letterSpacing: '-0.02em'
+            }}>
+              Shop by Category
+            </h2>
+            <p style={{
+              fontSize: '1.25rem',
+              color: '#6B7280',
+              maxWidth: '700px',
+              margin: '0 auto',
+              fontWeight: '500'
+            }}>
+              Explore our curated collections designed for every moment and mood
+            </p>
+          </div>
+          
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '2rem',
+            maxWidth: '1200px',
+            margin: '0 auto'
+          }}>
+            {[
+              { 
+                name: 'Men', 
+                image: categoryImages.Men[currentImageIndex],
+                description: 'Classic & Modern Styles',
+                color: '#3b82f6',
+                icon: '👔'
+              },
+              { 
+                name: 'Women', 
+                image: categoryImages.Women[currentImageIndex],
+                description: 'Elegant & Trendy Fashion',
+                color: '#ec4899',
+                icon: '👗'
+              },
+              { 
+                name: 'Kids', 
+                image: categoryImages.Kids[currentImageIndex],
+                description: 'Fun & Comfortable Wear',
+                color: '#10b981',
+                icon: '🎈'
+              },
+              { 
+                name: 'Shoes', 
+                image: categoryImages.Shoes[currentImageIndex],
+                description: 'Step Out in Style',
+                color: '#8b5cf6',
+                icon: '👟'
+              },
+              { 
+                name: 'Accessories', 
+                image: categoryImages.Accessories[currentImageIndex],
+                description: 'Complete Your Look',
+                color: '#f59e0b',
+                icon: '💍'
+              },
+              { 
+                name: 'Sale', 
+                image: categoryImages.Sale[currentImageIndex],
+                description: 'Amazing Deals!',
+                color: '#ef4444',
+                icon: '🔥'
+              }
+            ].map((category, index) => (
+              <Link 
+                key={index}
+                to={`/products?category=${encodeURIComponent(category.name.toLowerCase())}`}
+                style={{
+                  position: 'relative',
+                  height: '420px',
+                  borderRadius: '24px',
+                  overflow: 'hidden',
+                  background: 'white',
+                  boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
+                  transform: 'translateY(0)',
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                  textDecoration: 'none'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-12px) scale(1.02)';
+                  e.currentTarget.style.boxShadow = '0 20px 60px rgba(0, 0, 0, 0.15)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                  e.currentTarget.style.boxShadow = '0 10px 40px rgba(0, 0, 0, 0.1)';
+                }}
+              >
+                {/* Image Container */}
+                <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>
+                  <img 
+                    src={category.image} 
+                    alt={category.name}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      transition: 'transform 0.6s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.target.style.transform = 'scale(1.15)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.transform = 'scale(1)';
+                    }}
+                  />
+                  
+                  {/* Gradient Overlay */}
+                  <div style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: `linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.85) 100%)`
+                  }} />
+                  
+                  {/* Icon Badge */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '20px',
+                    right: '20px',
+                    width: '60px',
+                    height: '60px',
+                    background: 'rgba(255, 255, 255, 0.95)',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.75rem',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                    backdropFilter: 'blur(10px)'
+                  }}>
+                    {category.icon}
+                  </div>
+                  
+                  {/* Content */}
+                  <div style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    padding: '2rem',
+                    color: 'white',
+                    zIndex: 2
+                  }}>
+                    {/* Category Badge */}
+                    <div style={{
+                      display: 'inline-block',
+                      padding: '6px 16px',
+                      background: category.color,
+                      borderRadius: '20px',
+                      fontSize: '0.75rem',
+                      fontWeight: '700',
+                      letterSpacing: '0.5px',
+                      textTransform: 'uppercase',
+                      marginBottom: '1rem'
+                    }}>
+                      {category.name}
+                    </div>
+                    
+                    <h3 style={{
+                      fontSize: '1.75rem',
+                      fontWeight: '800',
+                      marginBottom: '0.5rem',
+                      color: 'white'
+                    }}>
+                      {category.name}
+                    </h3>
+                    
+                    <p style={{
+                      fontSize: '0.95rem',
+                      color: 'rgba(255, 255, 255, 0.9)',
+                      marginBottom: '1.25rem',
+                      fontWeight: '400'
+                    }}>
+                      {category.description}
+                    </p>
+                    
+                    {/* Explore Button */}
+                    <div style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '12px 24px',
+                      background: 'white',
+                      color: '#111827',
+                      borderRadius: '12px',
+                      fontSize: '0.875rem',
+                      fontWeight: '700',
+                      transition: 'all 0.3s ease',
+                      gap: '8px'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = category.color;
+                      e.currentTarget.style.color = 'white';
+                      e.currentTarget.style.transform = 'translateX(4px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'white';
+                      e.currentTarget.style.color = '#111827';
+                      e.currentTarget.style.transform = 'translateX(0)';
+                    }}
+                    >
+                      Explore Now
+                      <svg style={{ width: '16px', height: '16px' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
       <section className="py-12 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8">
@@ -363,7 +452,7 @@ function Home() {
           <div className="text-center mb-8">
             <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
               What Our Customers Say
-          </h2>
+            </h2>
           </div>
           
           <div className="grid grid-cols-2 gap-6" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem'}}>

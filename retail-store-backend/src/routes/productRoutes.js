@@ -55,6 +55,7 @@ router.get("/", async (req, res) => {
         take: parseInt(limit),
         orderBy: { [sortBy]: sortOrder },
         include: {
+          variants: true,  // Include product variants with sizes and colors
           reviews: {
             select: {
               rating: true,
@@ -104,6 +105,7 @@ router.get("/:id", async (req, res) => {
     const product = await req.prisma.product.findUnique({
       where: { id: parseInt(req.params.id) },
       include: {
+        variants: true,  // Include product variants with sizes and colors
         reviews: {
           include: {
             user: {

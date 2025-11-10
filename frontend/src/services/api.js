@@ -61,9 +61,9 @@ export const productAPI = {
 
 export const cartAPI = {
   getCart: () => api.get('/api/cart'),
-  addToCart: (productId, quantity) => api.post('/api/cart/add', { product_id: productId, quantity }),
-  updateCartItem: (productId, quantity) => api.put(`/api/cart/${productId}`, { quantity }),
-  removeFromCart: (productId) => api.delete(`/api/cart/${productId}`),
+  addToCart: (variantId, quantity) => api.post('/api/cart/add', { variant_id: variantId, quantity }),
+  updateCartItem: (variantId, quantity) => api.put(`/api/cart/${variantId}`, { quantity }),
+  removeFromCart: (variantId) => api.delete(`/api/cart/${variantId}`),
   clearCart: () => api.delete('/api/cart'),
 };
 

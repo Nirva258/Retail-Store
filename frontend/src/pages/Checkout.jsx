@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { orderAPI } from '../services/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
+import './Checkout.css';
 
 function Checkout() {
   const [loading, setLoading] = useState(false);
@@ -16,10 +17,17 @@ function Checkout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (cartItems.length === 0) {
-      navigate('/cart');
+    console.log('🛒 Checkout mounted');
+    console.log('Cart items:', cartItems);
+    console.log('Cart total:', cartTotal);
+    console.log('User:', user);
+    
+    // Only redirect if cart is definitely empty (not just loading)
+    if (cartItems !== null && cartItems !== undefined && cartItems.length === 0) {
+      console.log('⚠️ Cart is empty, redirecting to cart page...');
+      setTimeout(() => navigate('/cart'), 1000); // Small delay to show message
     }
-  }, [cartItems, navigate]);
+  }, [cartItems, cartTotal, user, navigate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -78,102 +86,121 @@ function Checkout() {
     }
   };
 
-  if (cartItems.length === 0) {
-    return null; // Will redirect to cart
+  // Show loading or empty message
+  if (!cartItems || cartItems.length === 0) {
+    return (
+      <div className="checkout">
+        <div className="checkout-wrap">
+          <div className="empty-msg">
+            <svg className="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <h2 className="empty-title">Your Cart is Empty</h2>
+            <p className="empty-text">Add some items to your cart before checking out.</p>
+            <p className="redirect-text">Redirecting to cart page...</p>
+            <a href="/products" className="shop-btn">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '20px', height: '20px', marginRight: '8px' }}>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+              Continue Shopping
+            </a>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Checkout</h1>
-          <p className="text-gray-600 mt-2">Complete your purchase</p>
+    <div className="checkout">
+      <div className="checkout-wrap">
+        <div className="checkout-top">
+          <h1 className="checkout-title">Checkout</h1>
+          <p className="checkout-subtitle">Complete your purchase securely</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Checkout Form */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Payment Information</h2>
+        <div className="checkout-layout">
+          {/* Payment Section */}
+          <div className="payment">
+            <h2 className="payment-title">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              Payment Information
+            </h2>
             
-            <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Demo Mode Alert */}
+            <div className="demo-alert">
+              <div className="demo-title">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Demo Mode - Test Payment
+              </div>
+              <p className="demo-msg">
+                This is a simulated payment. Use any test credit card details. Your order will be processed instantly.
+              </p>
+            </div>
+            
+            <form onSubmit={handleSubmit} className="pay-form">
               {/* Payment Method */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+              <div className="input-box">
+                <label className="label">
                   Payment Method
                 </label>
                 <select
                   name="payment_method"
                   value={orderData.payment_method}
                   onChange={handleInputChange}
-                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900 ${
-                    errors.payment_method ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`input ${errors.payment_method ? 'error' : ''}`}
                 >
-                  <option value="credit_card">Credit Card</option>
-                  <option value="debit_card">Debit Card</option>
-                  <option value="paypal">PayPal</option>
+                  <option value="credit_card">💳 Credit Card</option>
+                  <option value="debit_card">💳 Debit Card</option>
+                  <option value="paypal">📱 PayPal</option>
                 </select>
                 {errors.payment_method && (
-                  <p className="mt-1 text-sm text-red-600">{errors.payment_method}</p>
+                  <p className="error-msg">{errors.payment_method}</p>
                 )}
               </div>
 
-              {/* Simulated Payment Form */}
-              <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4">
-                <div className="flex">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <h3 className="text-sm font-medium text-yellow-800">
-                      Demo Mode
-                    </h3>
-                    <div className="mt-2 text-sm text-yellow-700">
-                      <p>This is a demonstration checkout. No real payment will be processed.</p>
-                      <p className="mt-1">All transactions are simulated for testing purposes.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               {/* Simulated Card Details */}
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+              <div className="card-box">
+                <div className="input-box">
+                  <label className="label">
                     Card Number
                   </label>
                   <input
                     type="text"
                     value="**** **** **** 1234"
                     disabled
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500"
+                    className="input demo-input"
+                    placeholder="Simulated card number"
                   />
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                <div className="form-row">
+                  <div className="input-box">
+                    <label className="label">
                       Expiry Date
                     </label>
                     <input
                       type="text"
                       value="12/25"
                       disabled
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500"
+                      className="input demo-input"
+                      placeholder="MM/YY"
                     />
                   </div>
                   
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="input-box">
+                    <label className="label">
                       CVV
                     </label>
                     <input
                       type="text"
                       value="***"
                       disabled
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500"
+                      className="input demo-input"
+                      placeholder="CVV"
                     />
                   </div>
                 </div>
@@ -182,93 +209,116 @@ function Checkout() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gray-900 text-white py-3 px-6 rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 font-medium"
+                className="order-btn"
               >
-                {loading ? 'Processing...' : 'Complete Order'}
+                {loading ? (
+                  <>
+                    <svg className="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    Complete Order
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '20px', height: '20px', marginLeft: '8px' }}>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </>
+                )}
               </button>
             </form>
           </div>
 
           {/* Order Summary */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Order Summary</h2>
+          <div className="order-box">
+            <h2 className="order-title">Order Summary</h2>
             
             {/* Customer Info */}
-            <div className="mb-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Customer Information</h3>
-              <div className="text-sm text-gray-600">
+            <div className="customer-box">
+              <h3 className="subtitle">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '20px', height: '20px' }}>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                Customer Information
+              </h3>
+              <div className="customer-info">
                 <p><strong>Name:</strong> {user?.name}</p>
                 <p><strong>Email:</strong> {user?.email}</p>
               </div>
             </div>
 
             {/* Items */}
-            <div className="mb-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Items ({cartItems.length})</h3>
-              <div className="space-y-3">
-                {cartItems.map((item) => (
-                  <div key={item.id} className="flex items-center space-x-3">
-                    <img
-                      src={item.product.image_url || 'https://via.placeholder.com/60x60?text=No+Image'}
-                      alt={item.product.name}
-                      className="h-12 w-12 object-cover rounded"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {item.product.name}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        Qty: {item.quantity} × ${item.product.price}
-                      </p>
+            <div className="items-section">
+              <h3 className="subtitle">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '20px', height: '20px' }}>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                Items ({cartItems.length})
+              </h3>
+              <div className="order-items">
+                {cartItems.map((item) => {
+                  const product = item.variant?.product || item.product;
+                  const price = item.variant?.price || product?.price || 0;
+                  const variant = item.variant;
+                  
+                  return (
+                    <div key={item.id} className="order-row">
+                      <img
+                        src={product?.image_url || 'https://via.placeholder.com/60x60?text=No+Image'}
+                        alt={product?.name || 'Product'}
+                        className="order-img"
+                      />
+                      <div className="order-info">
+                        <p className="order-name">
+                          {product?.name}
+                        </p>
+                        <p className="order-details">
+                          {variant?.size && <span>Size: {variant.size}</span>}
+                          {variant?.size && variant?.color && <span> | </span>}
+                          {variant?.color && <span>Color: {variant.color}</span>}
+                          {(variant?.size || variant?.color) && <span> | </span>}
+                          <span>Qty: {item.quantity} × ${price.toFixed(2)}</span>
+                        </p>
+                      </div>
+                      <div className="order-price">
+                        ${(price * item.quantity).toFixed(2)}
+                      </div>
                     </div>
-                    <div className="text-sm font-medium text-gray-900">
-                      ${(item.product.price * item.quantity).toFixed(2)}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
             {/* Total */}
-            <div className="border-t border-gray-200 pt-4">
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Subtotal</span>
-                  <span className="font-medium">${cartTotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Shipping</span>
-                  <span className="font-medium text-green-600">Free</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Tax</span>
-                  <span className="font-medium">$0.00</span>
-                </div>
-                <div className="border-t border-gray-200 pt-2">
-                  <div className="flex justify-between">
-                    <span className="text-lg font-semibold text-gray-900">Total</span>
-                    <span className="text-lg font-semibold text-gray-900">${cartTotal.toFixed(2)}</span>
-                  </div>
-                </div>
+            <div className="totals">
+              <div className="total-row">
+                <span>Subtotal</span>
+                <span>${cartTotal.toFixed(2)}</span>
+              </div>
+              <div className="total-row">
+                <span>Shipping</span>
+                <span className="free">FREE</span>
+              </div>
+              <div className="total-row">
+                <span>Tax</span>
+                <span>$0.00</span>
+              </div>
+              <div className="total-final">
+                <span>Total</span>
+                <span>${cartTotal.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Security Notice */}
-            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-md p-4">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div className="ml-3">
-                  <h3 className="text-sm font-medium text-blue-800">
-                    Secure Checkout
-                  </h3>
-                  <div className="mt-2 text-sm text-blue-700">
-                    <p>Your payment information is encrypted and secure.</p>
-                  </div>
-                </div>
+            <div className="security">
+              <svg fill="currentColor" viewBox="0 0 20 20" style={{ width: '20px', height: '20px' }}>
+                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+              </svg>
+              <div>
+                <h3 className="security-title">Secure Checkout</h3>
+                <p className="security-text">Your payment information is encrypted and secure.</p>
               </div>
             </div>
           </div>

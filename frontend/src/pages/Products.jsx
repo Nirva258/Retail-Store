@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { productAPI } from '../services/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { generateId, announceToScreenReader, ariaLabels } from '../utils/accessibility';
+import './Products.css';
 
 function Products() {
+  const location = useLocation();
   const [itemList, setItemList] = useState([]);
   const [catList, setCatList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -28,6 +30,16 @@ function Products() {
   const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
 
+  // Read category from URL on mount
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const categoryParam = params.get('category');
+    if (categoryParam) {
+      // URLSearchParams.get() automatically decodes the value
+      setActiveCat(categoryParam);
+    }
+  }, [location.search]);
+
   useEffect(() => {
     loadItems();
     loadCats();
@@ -48,7 +60,16 @@ function Products() {
       };
 
       const response = await productAPI.getProducts(params);
-      setItemList(response.data.products);
+      
+      // Calculate totalStock for each product from its variants
+      const productsWithStock = response.data.products.map(product => ({
+        ...product,
+        totalStock: product.variants?.reduce((sum, variant) => sum + (variant.stock || 0), 0) || 0
+      }));
+      
+      console.log('📦 Products loaded with stock:', productsWithStock);
+      
+      setItemList(productsWithStock);
       setPageInfo(response.data.pagination);
     } catch (error) {
       console.error('Error loading items:', error);
@@ -168,17 +189,45 @@ function Products() {
     }
   };
 
-  const addItemToCart = async (productId) => {
+  const addItemToCart = async (product) => {
+    console.log('🛒 ADD TO CART CLICKED on Products page!');
+    console.log('🔍 Product:', product);
+    console.log('🔍 Total Stock:', product.totalStock);
+    console.log('🔍 Variants:', product.variants);
+    console.log('🔍 Authenticated:', isAuthenticated);
+    
     if (!isAuthenticated) {
       alert('Please login to add items to cart');
       return;
     }
 
-    const result = await addToCart(productId, 1);
-    if (result.success) {
-      alert('Item added to cart!');
+    // If product has variants, use the first available one
+    // For full variant selection, user should visit product detail page
+    if (product.variants && product.variants.length > 0) {
+      // Find first variant with stock
+      const availableVariant = product.variants.find(v => v.stock > 0);
+      
+      console.log('✅ Found available variant:', availableVariant);
+      
+      if (!availableVariant) {
+        console.log('❌ No available variant found');
+        alert('This product is currently out of stock');
+        return;
+      }
+
+      console.log('🚀 Calling addToCart with variant ID:', availableVariant.id);
+      const result = await addToCart(availableVariant.id, 1);
+      console.log('📨 Result:', result);
+      
+      if (result.success) {
+        announceToScreenReader('Item added to cart');
+        alert('✅ Product added to cart!');
+      } else {
+        alert(result.error || 'Failed to add item to cart');
+      }
     } else {
-      alert(result.error);
+      console.log('❌ No variants available');
+      alert('This product is not available. Please try another product.');
     }
   };
 
@@ -198,74 +247,13 @@ function Products() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const renderPagination = () => {
-    if (!pageInfo.totalPages || pageInfo.totalPages <= 1) return null;
-
-    const pages = [];
-    const totalPages = pageInfo.totalPages;
-    const current = pageInfo.currentPage;
-
-    // Previous button
-    pages.push(
-      <button
-        key="prev"
-        onClick={() => handlePageChange(current - 1)}
-        disabled={current === 1}
-        className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        Previous
-      </button>
-    );
-
-    // Page numbers
-    for (let i = Math.max(1, current - 2); i <= Math.min(totalPages, current + 2); i++) {
-      pages.push(
-        <button
-          key={i}
-          onClick={() => handlePageChange(i)}
-          className={`px-3 py-2 text-sm font-medium ${
-            i === current
-              ? 'bg-gray-900 text-white'
-              : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'
-          }`}
-        >
-          {i}
-        </button>
-      );
-    }
-
-    // Next button
-    pages.push(
-      <button
-        key="next"
-        onClick={() => handlePageChange(current + 1)}
-        disabled={current === totalPages}
-        className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        Next
-      </button>
-    );
-
-    return (
-      <div className="flex justify-center mt-8">
-        <nav className="flex" aria-label="Pagination">
-          {pages}
-        </nav>
-      </div>
-    );
-  };
-
   if (isLoading) {
     return (
-      <div className="full-page bg-gray-50 py-8" role="main" aria-label="Loading products">
-        <div className="main-container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-300 rounded w-48 mb-8"></div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {[...Array(12)].map((_, i) => (
-                <div key={i} className="bg-gray-300 h-64 rounded"></div>
-              ))}
-            </div>
+      <div className="shop-page">
+        <div className="page-container">
+          <div className="loading">
+            <div className="spinner"></div>
+            <p className="loading-msg">Loading products...</p>
           </div>
         </div>
       </div>
@@ -273,78 +261,75 @@ function Products() {
   }
 
   return (
-    <div className="full-page bg-gray-50 py-8" role="main" aria-label="Products page">
-      <div className="main-container mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="shop-page">
+      <div className="page-container">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Find Your Style</h1>
-          <p className="text-lg text-gray-600 max-w-2xl">
+        <div className="page-top">
+          <h1 className="main-title">Find Your Style</h1>
+          <p className="sub-title">
             Shop by category and discover looks that suit your mood, fit any occasion, and elevate your daily routine.
           </p>
         </div>
 
-        {/* Category Filters */}
-        <div className="mb-8">
-          <div className="flex flex-wrap gap-3">
-            {['Streetwear', 'Formal Wear', 'Casual Classics', 'Sports & Active', 'Accessories', 'T-Shirt', 'Bottom'].map((category, index) => (
-              <button
-                key={category}
-                onClick={() => {
-                  setActiveCat(category === 'Streetwear' ? 'All' : category);
-                  applyFilters();
-                }}
-                className={`px-6 py-3 rounded-full text-sm font-medium transition-all duration-200 ${
-                  activeCat === category || (category === 'Streetwear' && activeCat === 'All')
-                    ? 'bg-lime-500 text-white shadow-lg'
-                    : 'bg-white text-gray-700 border border-gray-300 hover:border-gray-400'
-                }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
+        {/* Category Pills */}
+        <div className="cat-buttons">
+          <button
+            onClick={() => {
+              setActiveCat('All');
+              setPageNum(1);
+            }}
+            className={`cat-btn ${activeCat === 'All' ? 'active' : ''}`}
+            aria-label="Show all products"
+          >
+            All
+          </button>
+          {catList.map((category) => (
+            <button
+              key={category}
+              onClick={() => {
+                setActiveCat(category);
+                setPageNum(1);
+              }}
+              className={`cat-btn ${activeCat === category ? 'active' : ''}`}
+              aria-label={`Filter by ${category}`}
+            >
+              {category}
+            </button>
+          ))}
         </div>
 
         {/* Search and Filters */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-          <form onSubmit={handleSearch} className="space-y-4">
+        <div className="filter-box">
+          <form onSubmit={handleSearch}>
             {/* Search */}
-            <div>
-              <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-2">
-                Search Products
-              </label>
-              <div className="flex">
+            <div className="search-area">
+              <label htmlFor="search">Search Products</label>
+              <div className="search-wrapper">
                 <input
                   type="text"
                   id="search"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   placeholder="Search by name or description..."
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  aria-label="Search products"
                 />
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-gray-900 text-white rounded-r-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900"
-                >
+                <button type="submit" className="search-btn">
                   Search
                 </button>
               </div>
             </div>
 
             {/* Filters */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div>
-                <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
-                  Category
-                </label>
+            <div className="filter-row">
+              <div className="input-group">
+                <label htmlFor="category">Category</label>
                 <select
                   id="category"
                   value={activeCat}
                   onChange={(e) => {
                     setActiveCat(e.target.value);
-                    applyFilters();
+                    setPageNum(1);
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
                 >
                   <option value="All">All Categories</option>
                   {catList.map((category) => (
@@ -355,46 +340,37 @@ function Products() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="minPrice" className="block text-sm font-medium text-gray-700 mb-2">
-                  Min Price
-                </label>
+              <div className="input-group">
+                <label htmlFor="minPrice">Min Price</label>
                 <input
                   type="number"
                   id="minPrice"
                   value={priceMin}
                   onChange={(e) => setPriceMin(e.target.value)}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
               </div>
 
-              <div>
-                <label htmlFor="maxPrice" className="block text-sm font-medium text-gray-700 mb-2">
-                  Max Price
-                </label>
+              <div className="input-group">
+                <label htmlFor="maxPrice">Max Price</label>
                 <input
                   type="number"
                   id="maxPrice"
                   value={priceMax}
                   onChange={(e) => setPriceMax(e.target.value)}
                   placeholder="1000"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
               </div>
 
-              <div>
-                <label htmlFor="sortBy" className="block text-sm font-medium text-gray-700 mb-2">
-                  Sort By
-                </label>
+              <div className="input-group">
+                <label htmlFor="sortBy">Sort By</label>
                 <select
                   id="sortBy"
                   value={sortField}
                   onChange={(e) => {
                     setSortField(e.target.value);
-                    applyFilters();
+                    setPageNum(1);
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
                 >
                   <option value="created_at">Newest</option>
                   <option value="price">Price</option>
@@ -403,7 +379,7 @@ function Products() {
               </div>
             </div>
 
-            <div className="flex justify-between items-center">
+            <div className="filter-buttons">
               <button
                 type="button"
                 onClick={() => {
@@ -414,22 +390,21 @@ function Products() {
                   setSortField('created_at');
                   setSortDir('desc');
                   setPageNum(1);
-                  loadItems();
                 }}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-900"
+                className="clear-btn"
               >
                 Clear Filters
               </button>
               
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-600">Sort Order:</span>
+              <div className="sort-wrapper">
+                <span>Sort Order:</span>
                 <button
                   type="button"
                   onClick={() => {
                     setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
-                    applyFilters();
+                    setPageNum(1);
                   }}
-                  className="px-3 py-1 text-sm bg-gray-100 rounded-md hover:bg-gray-200"
+                  className="sort-btn"
                 >
                   {sortDir === 'asc' ? '↑ Ascending' : '↓ Descending'}
                 </button>
@@ -438,110 +413,99 @@ function Products() {
           </form>
         </div>
 
-        {/* Results */}
-        <div className="mb-4">
-          <p className="text-gray-600">
-            Showing {itemList.length} of {pageInfo.totalItems} products
-          </p>
-        </div>
-
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {itemList.slice(0, 4).map((product, index) => (
-            <div key={product.id} className="group relative bg-gray-100 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
-              <Link to={`/products/${product.id}`} className="block">
-                <div className="relative">
-                  <img
-                    src={product.image_url || 'https://via.placeholder.com/300x300?text=No+Image'}
-                    alt={product.name}
-                    className="w-full h-64 object-cover"
-                  />
-                  {/* Discount Badge */}
-                  {index === 0 && (
-                    <div className="absolute top-3 left-3 bg-gray-600 text-white px-2 py-1 rounded-md text-xs font-medium">
-                      -20%
-                    </div>
-                  )}
-                  {index === 1 && (
-                    <div className="absolute top-3 left-3 bg-gray-600 text-white px-2 py-1 rounded-md text-xs font-medium">
-                      -35%
-                    </div>
-                  )}
-                </div>
-                <div className="p-4">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">
-                    {product.name}
-                  </h3>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                    <span className="text-lg font-bold text-gray-900">
-                      ${product.price}
-                    </span>
-                      {(index === 0 || index === 1) && (
-                        <span className="text-sm text-gray-500 line-through">
-                          ${Math.round(product.price * 1.4)}
-                        </span>
-                      )}
-                      </div>
-                  </div>
-                </div>
-              </Link>
-              
-              {/* Add to Cart Button */}
-              <div className="absolute bottom-4 right-4">
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (product.stock > 0) {
-                      addItemToCart(product.id);
-                    }
-                  }}
-                  disabled={product.stock === 0}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
-                    index === 0
-                      ? 'bg-lime-500 text-white hover:bg-lime-600'
-                      : product.stock === 0
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                  aria-label={`Add ${product.name} to cart`}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                  </svg>
-                </button>
-              </div>
+        <div className="items-grid">
+          {itemList.length === 0 ? (
+            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem' }}>
+              <p style={{ fontSize: '1.25rem', color: '#6B7280' }}>No products found matching your criteria.</p>
             </div>
-          ))}
+          ) : (
+            itemList.map((product) => (
+              <div key={product.id} className="item-card">
+                <Link to={`/products/${product.id}`} style={{ textDecoration: 'none' }}>
+                  <div className="item-img-box">
+                    <img
+                      src={product.image_url || 'https://via.placeholder.com/300x300?text=No+Image'}
+                      alt={product.name}
+                      className="item-img"
+                    />
+                  </div>
+                  <div className="item-details">
+                    <p className="item-cat">{product.category}</p>
+                    <h3 className="item-name">{product.name}</h3>
+                    
+                    {/* Show available sizes if variants exist */}
+                    {product.variants && product.variants.length > 0 && (
+                      <p style={{ fontSize: '0.85rem', color: '#6B7280', marginBottom: '0.5rem' }}>
+                        Sizes: {product.variants
+                          .filter(v => v.stock > 0)
+                          .map(v => v.size)
+                          .filter((v, i, arr) => arr.indexOf(v) === i)
+                          .join(', ') || 'Out of Stock'}
+                      </p>
+                    )}
+                    
+                    <p className="item-price">${typeof product.price === 'number' ? product.price.toFixed(2) : product.price}</p>
+                    
+                    <button
+                      onClick={(e) => {
+                        console.log('🔴 BUTTON CLICKED!', product.name);
+                        console.log('🔴 Total Stock:', product.totalStock);
+                        console.log('🔴 Button Disabled:', product.totalStock === 0);
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (product.totalStock > 0) {
+                          console.log('✅ Stock available, calling addItemToCart');
+                          addItemToCart(product);
+                        } else {
+                          console.log('❌ No stock available');
+                          alert('This product is out of stock');
+                        }
+                      }}
+                      disabled={product.totalStock === 0}
+                      className="cart-btn"
+                      aria-label={`Add ${product.name} to cart`}
+                    >
+                      {product.totalStock === 0 ? 'Out of Stock' : (
+                        <>
+                          Add to Cart
+                          <svg style={{ width: '20px', height: '20px' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                          </svg>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </Link>
+              </div>
+            ))
+          )}
         </div>
 
         {/* Pagination */}
-        <div className="flex justify-center items-center mt-12 space-x-8">
-          <button
-            onClick={() => handlePageChange(pageNum - 1)}
-            disabled={pageNum === 1}
-            className="text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Previous
-          </button>
-          
-          <div className="flex items-center space-x-2">
-            <div className="w-32 h-1 bg-gray-200 rounded-full">
-              <div 
-                className="h-1 bg-gray-600 rounded-full transition-all duration-300"
-                style={{ width: `${(pageNum / (pageInfo.totalPages || 1)) * 100}%` }}
-              ></div>
-            </div>
+        {pageInfo.totalPages > 1 && (
+          <div className="pages">
+            <button
+              onClick={() => handlePageChange(pageNum - 1)}
+              disabled={pageNum === 1}
+              className="page-btn"
+            >
+              Previous
+            </button>
+            
+            <span className="pagination-info">
+              Page {pageNum} of {pageInfo.totalPages || 1}
+            </span>
+            
+            <button
+              onClick={() => handlePageChange(pageNum + 1)}
+              disabled={pageNum === (pageInfo.totalPages || 1)}
+              className="page-btn"
+            >
+              Next
+            </button>
           </div>
-          
-          <button
-            onClick={() => handlePageChange(pageNum + 1)}
-            disabled={pageNum === (pageInfo.totalPages || 1)}
-            className="text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Next
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );

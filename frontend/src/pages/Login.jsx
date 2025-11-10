@@ -84,9 +84,9 @@ function Login() {
                 placeholder="Enter your password"
               />
               <div className="text-right mt-2" style={{textAlign: 'right', marginTop: '0.5rem'}}>
-                <a href="#" className="text-sm text-amber-700 hover:text-amber-800" style={{fontSize: '0.875rem', color: '#b45309', textDecoration: 'none'}}>
-                  Reset Password
-                </a>
+                <Link to="/forgot-password" className="text-sm text-amber-700 hover:text-amber-800" style={{fontSize: '0.875rem', color: '#b45309', textDecoration: 'none'}}>
+                  Forgot Password?
+                </Link>
               </div>
             </div>
 

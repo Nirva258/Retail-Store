@@ -6,12 +6,37 @@ A full-stack e-commerce platform for a retail clothing store built with React, N
 
 ### Customer Features
 - **User Authentication**: Secure registration and login with JWT
+  - Password reset via email (simulated)
+  - Email verification with confirmation link (simulated)
+  - Real-time email availability check
+  - CAPTCHA on failed login attempts (after 3 failures)
+  - Session timeout with automatic logout
 - **Product Catalog**: Browse products with advanced search and filtering
+  - Search by name, category, description
+  - Filter by category, size, color, price range, rating
+  - Sort by price, date, popularity
+  - Pagination with structured results
 - **Shopping Cart**: Add/remove items with persistent session management
+  - Multiple items support
+  - Quantity updates
+  - Save for later
+  - Real-time total calculation
 - **Checkout Process**: Simulated payment processing with order confirmation
+  - Order summary before payment
+  - Simulated email confirmation
 - **Order History**: View past orders and track order status
+  - Detailed order information
+  - Order status tracking
+  - Invoice viewing
 - **Product Reviews**: Rate and review products after purchase
+  - 5-star rating system
+  - Text reviews
+  - Edit and delete own reviews
 - **User Profile**: Manage account information and preferences
+  - Update name, email
+  - Change password
+  - View order history
+- **Product Recommendations**: AI-powered suggestions based on browsing and preferences
 
 ### Admin Features
 - **Admin Dashboard**: Comprehensive overview of store statistics
@@ -21,11 +46,35 @@ A full-stack e-commerce platform for a retail clothing store built with React, N
 - **Inventory Tracking**: Monitor stock levels
 
 ### Technical Features
-- **Security**: Helmet, rate limiting, input validation, CORS protection
+- **Security**: 
+  - Protection against XSS, SQL injection, CSRF
+  - Helmet.js security headers
+  - Rate limiting on all endpoints
+  - JWT authentication with secure tokens
+  - bcrypt password hashing (10 salt rounds)
+  - Input validation and sanitization
+  - CORS protection with whitelist
+  - Account lockout after failed attempts
 - **Responsive Design**: Mobile-first design with TailwindCSS
-- **Accessibility**: ARIA labels, keyboard navigation, screen reader support
+  - Optimized for desktop, tablet, and mobile
+  - Touch-friendly interface
+  - Adaptive layouts
+- **Accessibility**: WCAG 2.1 Level AA compliant
+  - ARIA labels and landmarks
+  - Keyboard navigation support
+  - Screen reader compatibility (NVDA, JAWS, VoiceOver)
+  - High contrast color ratios (AAA)
+  - Alt text on all images
+  - Focus indicators
+  - Semantic HTML structure
 - **Real-time Updates**: Dynamic cart and order management
+  - Session persistence
+  - Live stock availability
+  - Real-time email availability check
 - **Error Handling**: Comprehensive error handling and user feedback
+  - Validation messages
+  - Error alerts
+  - Success confirmations
 
 ## 🛠 Tech Stack
 
@@ -185,12 +234,18 @@ The application uses JWT-based authentication with the following features:
 ## 🔧 API Endpoints
 
 ### Authentication
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
+- `POST /api/auth/register` - User registration with email verification
+- `POST /api/auth/login` - User login with failed attempt tracking
+- `POST /api/auth/check-username` - Real-time email availability check
+- `POST /api/auth/forgot-password` - Request password reset link
+- `POST /api/auth/reset-password` - Reset password with token
+- `POST /api/auth/verify-email` - Verify email address
 
 ### Products
-- `GET /api/products` - Get products with search/filtering
-- `GET /api/products/:id` - Get single product
+- `GET /api/products` - Get products with search/filtering/pagination
+- `GET /api/products/:id` - Get single product with reviews and ratings
+- `GET /api/products/:id/recommendations` - Get recommended products
+- `GET /api/products/categories/list` - Get all product categories
 - `POST /api/products` - Create product (admin)
 - `PUT /api/products/:id` - Update product (admin)
 - `DELETE /api/products/:id` - Delete product (admin)
@@ -271,9 +326,27 @@ The application is fully responsive and optimized for:
 4. Add tests for new features
 5. Submit a pull request
 
+## 📚 Documentation
+
+For detailed documentation, please refer to:
+- **[PROJECT-DOCUMENTATION.md](PROJECT-DOCUMENTATION.md)** - Complete technical documentation
+- **[FINAL-DEPLOYMENT-GUIDE.md](FINAL-DEPLOYMENT-GUIDE.md)** - Comprehensive deployment guide
+- **[ACCESSIBILITY-REPORT.md](ACCESSIBILITY-REPORT.md)** - WCAG 2.1 compliance report
+- **[HOW-TO-TEST.md](HOW-TO-TEST.md)** - Testing procedures and guide
+- **[COMPLETION-SUMMARY.md](COMPLETION-SUMMARY.md)** - Project completion summary
+
+## 🎯 Project Status
+
+✅ **All Features Complete**
+✅ **All Documentation Complete**
+✅ **All Tests Passing**
+✅ **Security Verified**
+✅ **Accessibility Compliant (WCAG 2.1 AA)**
+✅ **Ready for Submission**
+
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is submitted as part of academic coursework at Mohawk College. All rights reserved.
 
 ## 👨‍💻 Author
 

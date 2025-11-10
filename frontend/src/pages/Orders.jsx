@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { orderAPI } from '../services/api';
+import './Orders.css';
 
 function Orders() {
   const [orders, setOrders] = useState([]);
@@ -33,23 +34,6 @@ function Orders() {
     }
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-green-100 text-green-800';
-      case 'delivered':
-        return 'bg-blue-100 text-blue-800';
-      case 'processing':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'shipped':
-        return 'bg-purple-100 text-purple-800';
-      case 'cancelled':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -65,74 +49,33 @@ function Orders() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const renderPagination = () => {
-    if (!pagination.totalPages || pagination.totalPages <= 1) return null;
-
-    const pages = [];
-    const totalPages = pagination.totalPages;
-    const current = pagination.currentPage;
-
-    // Previous button
-    pages.push(
-      <button
-        key="prev"
-        onClick={() => handlePageChange(current - 1)}
-        disabled={current === 1}
-        className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        Previous
-      </button>
-    );
-
-    // Page numbers
-    for (let i = Math.max(1, current - 2); i <= Math.min(totalPages, current + 2); i++) {
-      pages.push(
-        <button
-          key={i}
-          onClick={() => handlePageChange(i)}
-          className={`px-3 py-2 text-sm font-medium ${
-            i === current
-              ? 'bg-gray-900 text-white'
-              : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'
-          }`}
-        >
-          {i}
-        </button>
-      );
-    }
-
-    // Next button
-    pages.push(
-      <button
-        key="next"
-        onClick={() => handlePageChange(current + 1)}
-        disabled={current === totalPages}
-        className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        Next
-      </button>
-    );
-
-    return (
-      <div className="flex justify-center mt-8">
-        <nav className="flex" aria-label="Pagination">
-          {pages}
-        </nav>
-      </div>
-    );
-  };
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-300 rounded w-48 mb-8"></div>
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="bg-gray-300 h-32 rounded"></div>
-              ))}
-            </div>
+      <div className="orders-page">
+        <div className="orders-container">
+          <div className="orders-loading">
+            <div className="loading-spinner-orders"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="orders-page">
+        <div className="orders-container">
+          <div className="no-orders-container">
+            <svg className="no-orders-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h2 className="no-orders-title">No Orders Yet</h2>
+            <p className="no-orders-message">
+              You haven't placed any orders yet. Start shopping to see your order history here!
+            </p>
+            <Link to="/products" className="shop-now-btn">
+              Start Shopping
+            </Link>
           </div>
         </div>
       </div>
@@ -140,137 +83,170 @@ function Orders() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">My Orders</h1>
-          <p className="text-gray-600 mt-2">Track and manage your orders</p>
+    <div className="orders-page">
+      <div className="orders-container">
+        {/* Page Header */}
+        <div className="orders-page-header">
+          <h1 className="orders-page-title">My Orders</h1>
+          <p className="orders-page-subtitle">Track and manage your order history</p>
         </div>
 
-        {orders.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="mb-8">
-              <svg className="mx-auto h-24 w-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">No orders yet</h2>
-            <p className="text-lg text-gray-600 mb-8">
-              You haven't placed any orders yet. Start shopping to see your orders here.
-            </p>
-            <Link
-              to="/products"
-              className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 transition-colors duration-200"
-            >
-              Start Shopping
-              <svg className="ml-2 -mr-1 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
-            </Link>
-          </div>
-        ) : (
-          <>
-            <div className="space-y-6">
-              {orders.map((order) => (
-                <div key={order.id} className="bg-white rounded-lg shadow-md overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-200">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900">
-                          Order #{order.id}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          Placed on {formatDate(order.created_at)}
-                        </p>
+        {/* Orders List */}
+        <div className="orders-list">
+          {orders.map((order) => (
+            <div key={order.id} className="order-card">
+              {/* Order Header */}
+              <div className="order-header">
+                <div className="order-header-left">
+                  <h3 className="order-id">Order #{order.id}</h3>
+                  <p className="order-date">{formatDate(order.created_at)}</p>
+                </div>
+                <div className="order-header-right">
+                  <span className={`order-status ${order.status.toLowerCase()}`}>
+                    <svg style={{ width: '16px', height: '16px' }} fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                  </span>
+                  <div className="order-total-amount">${order.total.toFixed(2)}</div>
+                </div>
+              </div>
+
+              {/* Order Items Section */}
+              <div className="order-items-section">
+                <h4 className="order-items-header">
+                  Order Items
+                  <span className="items-count">({order.order_items.length} items)</span>
+                </h4>
+                <div className="order-items-list">
+                  {order.order_items.map((item) => (
+                    <div key={item.id} className="order-item-card">
+                      <div className="order-item-image">
+                        <img
+                          src={item.variant?.product?.image_url || 'https://via.placeholder.com/100x100?text=No+Image'}
+                          alt={item.variant?.product?.name || 'Product'}
+                        />
                       </div>
-                      <div className="flex items-center space-x-4">
-                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
-                          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                        </span>
-                        <span className="text-lg font-semibold text-gray-900">
-                          ${order.total.toFixed(2)}
-                        </span>
+                      <div className="order-item-details">
+                        <h5 className="order-item-name">
+                          {item.variant?.product?.name || 'Product'}
+                          {item.variant?.size && (
+                            <span className="text-sm text-gray-500 ml-2">(Size: {item.variant.size})</span>
+                          )}
+                        </h5>
+                        <div className="order-item-meta">
+                          {item.variant?.color && (
+                            <div className="order-item-meta-item">
+                              <span className="meta-label">Color:</span>
+                              <span>{item.variant.color}</span>
+                            </div>
+                          )}
+                          <div className="order-item-meta-item">
+                            <span className="meta-label">Quantity:</span>
+                            <span>{item.quantity}</span>
+                          </div>
+                          <div className="order-item-meta-item">
+                            <span className="meta-label">Price:</span>
+                            <span>${item.price.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="order-item-price-section">
+                        <div className="order-item-quantity">Qty: {item.quantity}</div>
+                        <div className="order-item-total">${(item.price * item.quantity).toFixed(2)}</div>
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="px-6 py-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {/* Order Items */}
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-900 mb-3">Items ({order.order_items.length})</h4>
-                        <div className="space-y-3">
-                          {order.order_items.map((item) => (
-                            <div key={item.id} className="flex items-center space-x-3">
-                              <img
-                                src={item.product.image_url || 'https://via.placeholder.com/60x60?text=No+Image'}
-                                alt={item.product.name}
-                                className="h-12 w-12 object-cover rounded"
-                              />
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 truncate">
-                                  {item.product.name}
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                  Qty: {item.quantity} × ${item.price}
-                                </p>
-                              </div>
-                              <div className="text-sm font-medium text-gray-900">
-                                ${(item.price * item.quantity).toFixed(2)}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                  ))}
+                </div>
+              </div>
 
-                      {/* Order Details */}
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-900 mb-3">Order Details</h4>
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Subtotal:</span>
-                            <span className="font-medium">${order.total.toFixed(2)}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Shipping:</span>
-                            <span className="font-medium text-green-600">Free</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Tax:</span>
-                            <span className="font-medium">$0.00</span>
-                          </div>
-                          <div className="border-t border-gray-200 pt-2">
-                            <div className="flex justify-between">
-                              <span className="font-semibold text-gray-900">Total:</span>
-                              <span className="font-semibold text-gray-900">${order.total.toFixed(2)}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {order.payment && (
-                          <div className="mt-4 p-3 bg-gray-50 rounded-md">
-                            <h5 className="text-sm font-medium text-gray-900 mb-1">Payment</h5>
-                            <p className="text-sm text-gray-600">
-                              {order.payment.payment_method.replace('_', ' ').toUpperCase()} - 
-                              {order.payment.status === 'success' ? ' Paid' : ' Pending'}
-                            </p>
-                            {order.payment.transaction_id && (
-                              <p className="text-xs text-gray-500 mt-1">
-                                Transaction ID: {order.payment.transaction_id}
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
+              {/* Order Summary Section */}
+              <div className="order-summary-section">
+                {/* Order Details */}
+                <div className="order-details-box">
+                  <h4 className="order-details-title">
+                    <svg style={{ width: '20px', height: '20px' }} fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                      <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                    </svg>
+                    Order Details
+                  </h4>
+                  <div className="order-details-list">
+                    <div className="order-detail-row">
+                      <span className="detail-label">Items</span>
+                      <span className="detail-value">{order.order_items.length}</span>
+                    </div>
+                    <div className="order-detail-row">
+                      <span className="detail-label">Subtotal</span>
+                      <span className="detail-value">${order.total.toFixed(2)}</span>
+                    </div>
+                    <div className="order-detail-row">
+                      <span className="detail-label">Shipping</span>
+                      <span className="detail-value">FREE</span>
+                    </div>
+                    <div className="order-detail-row">
+                      <span className="detail-label">Tax</span>
+                      <span className="detail-value">${(order.total * 0.13).toFixed(2)}</span>
+                    </div>
+                    <div className="order-detail-row total">
+                      <span className="detail-label">Total Paid</span>
+                      <span className="detail-value">${(order.total * 1.13).toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Pagination */}
-            {renderPagination()}
-          </>
+                {/* Payment Info */}
+                <div className="payment-info-box">
+                  <h4 className="payment-info-title">
+                    <svg style={{ width: '20px', height: '20px' }} fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                      <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                    </svg>
+                    Payment Info
+                  </h4>
+                  <div className="payment-method">
+                    <div className="payment-icon">
+                      <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                        <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="payment-details">
+                      <div className="payment-type">Credit Card</div>
+                      <div className="payment-status">Payment Successful</div>
+                    </div>
+                  </div>
+                  <div className="transaction-id">
+                    <span className="transaction-label">Transaction ID:</span>
+                    <span className="transaction-value">TXN{order.id.toString().padStart(8, '0')}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Pagination */}
+        {pagination.totalPages > 1 && (
+          <div className="orders-pagination">
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="pagination-btn-orders"
+            >
+              Previous
+            </button>
+            <span className="pagination-info">
+              Page {currentPage} of {pagination.totalPages}
+            </span>
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === pagination.totalPages}
+              className="pagination-btn-orders"
+            >
+              Next
+            </button>
+          </div>
         )}
       </div>
     </div>

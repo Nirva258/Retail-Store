@@ -46,13 +46,17 @@ app.use(cors({
   credentials: true
 }));
 
-// Rate limiting - More lenient for development
+// Rate limiting - Very lenient for development
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'production' ? 100 : 1000, // 1000 requests in dev, 100 in production
+  max: process.env.NODE_ENV === 'production' ? 100 : 10000, // 10000 requests in dev, 100 in production
   message: "Too many requests from this IP, please try again later.",
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => {
+    // Skip rate limiting for localhost in development
+    return process.env.NODE_ENV === 'development' && req.ip === '127.0.0.1';
+  }
 });
 
 app.use(limiter);
@@ -60,7 +64,14 @@ app.use(limiter);
 // Security middleware
 app.use(sanitizeInput);
 app.use(sqlInjectionProtection);
-app.use(csrfProtection);
+
+// Apply CSRF protection only to non-API routes
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/')) {
+    return next();
+  }
+  return csrfProtection(req, res, next);
+});
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));

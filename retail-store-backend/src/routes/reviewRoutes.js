@@ -118,19 +118,22 @@ router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, re
       return res.status(400).json({ error: "You have already reviewed this product" });
     }
 
-    // Check if user has purchased this product
-    const hasPurchased = await req.prisma.orderItem.findFirst({
-      where: {
-        order: {
-          user_id: req.user.id,
-          status: { in: ["completed", "delivered"] }
-        },
-        product_id: parseInt(product_id)
-      }
-    });
+    // Check if user has purchased this product (disabled for development)
+    // In production, you may want to enable this to ensure only buyers can review
+    if (process.env.NODE_ENV === 'production') {
+      const hasPurchased = await req.prisma.orderItem.findFirst({
+        where: {
+          order: {
+            user_id: req.user.id,
+            status: { in: ["completed", "delivered"] }
+          },
+          product_id: parseInt(product_id)
+        }
+      });
 
-    if (!hasPurchased) {
-      return res.status(400).json({ error: "You must purchase this product before reviewing" });
+      if (!hasPurchased) {
+        return res.status(400).json({ error: "You must purchase this product before reviewing" });
+      }
     }
 
     const review = await req.prisma.review.create({

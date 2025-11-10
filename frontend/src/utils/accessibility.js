@@ -199,7 +199,7 @@ export const validateFormAccessibly = (formData, validationRules) => {
     if (rule.required && (!value || value.trim() === '')) {
       errors[field] = `${rule.label} is required`;
       ariaDescribedBy.push(`${field}-error`);
-    } else if (rule.pattern && !rule.pattern.test(value)) {
+    } else if (rule.pattern && !rule.pattern.test(value)) { 
       errors[field] = rule.message || `${rule.label} format is invalid`;
       ariaDescribedBy.push(`${field}-error`);
     } else if (rule.minLength && value.length < rule.minLength) {

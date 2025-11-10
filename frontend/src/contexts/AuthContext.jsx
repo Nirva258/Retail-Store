@@ -31,8 +31,13 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       if (token) {
         try {
-          const response = await axios.get('/api/user/profile');
+          const response = await axios.get('http://localhost:3000/api/user/profile', {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
           setUser(response.data);
+          console.log('User profile loaded:', response.data);
         } catch (error) {
           console.error('Auth check failed:', error);
           localStorage.removeItem('token');

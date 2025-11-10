@@ -14,11 +14,15 @@ router.get("/", authMiddleware, async (req, res) => {
         include: {
           order_items: {
             include: {
-              product: {
-                select: {
-                  name: true,
-                  image_url: true,
-                  price: true
+              variant: {
+                include: {
+                  product: {
+                    select: {
+                      name: true,
+                      image_url: true,
+                      price: true
+                    }
+                  }
                 }
               }
             }
@@ -66,7 +70,11 @@ router.get("/:id", authMiddleware, async (req, res) => {
         },
         order_items: {
           include: {
-            product: true
+            variant: {
+              include: {
+                product: true
+              }
+            }
           }
         },
         payment: true
@@ -92,7 +100,11 @@ router.post("/", authMiddleware, async (req, res) => {
     // Get user's cart
     const cartItems = await req.prisma.cartItem.findMany({
       where: { user_id: req.user.id },
-      include: { product: true }
+      include: { 
+        variant: { 
+          include: { product: true } 
+        } 
+      }
     });
 
     if (cartItems.length === 0) {
@@ -102,12 +114,12 @@ router.post("/", authMiddleware, async (req, res) => {
     // Calculate total and check stock
     let total = 0;
     for (const item of cartItems) {
-      if (item.product.stock < item.quantity) {
+      if (item.variant.stock < item.quantity) {
         return res.status(400).json({ 
-          error: `Insufficient stock for ${item.product.name}` 
+          error: `Insufficient stock for ${item.variant.product.name}` 
         });
       }
-      total += item.product.price * item.quantity;
+      total += (item.variant.price || item.variant.product.price) * item.quantity;
     }
 
     // Create order in transaction
@@ -127,16 +139,16 @@ router.post("/", authMiddleware, async (req, res) => {
         const orderItem = await tx.orderItem.create({
           data: {
             order_id: order.id,
-            product_id: item.product_id,
+            variant_id: item.variant_id,
             quantity: item.quantity,
-            price: item.product.price
+            price: item.variant.price || item.variant.product.price
           }
         });
         orderItems.push(orderItem);
 
-        // Update product stock
-        await tx.product.update({
-          where: { id: item.product_id },
+        // Update variant stock
+        await tx.productVariant.update({
+          where: { id: item.variant_id },
           data: {
             stock: {
               decrement: item.quantity
@@ -231,10 +243,15 @@ router.get("/admin/all", authMiddleware, adminMiddleware, async (req, res) => {
           },
           order_items: {
             include: {
-              product: {
-                select: {
-                  name: true,
-                  price: true
+              variant: {
+                include: {
+                  product: {
+                    select: {
+                      name: true,
+                      price: true,
+                      image_url: true
+                    }
+                  }
                 }
               }
             }

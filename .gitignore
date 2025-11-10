@@ -1,0 +1,105 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+build/
+*/dist/
+*/build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Test coverage
+coverage/
+.nyc_output/
+*.lcov
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# Database files (if local SQLite used)
+*.sqlite
+*.sqlite3
+*.db
+
+# Debug files
+debug-*.js
+test-*.js
+*-debug.log
+
+# Build artifacts
+*.tsbuildinfo
+
+# Prisma
+prisma/migrations/*.sql.bak
+prisma/dev.db
+prisma/dev.db-journal
+
+# Old documentation (milestone files)
+MILESTONE-*.md
+FIX-*.md
+*-TROUBLESHOOTING.md
+*-GUIDE.md
+*-STATUS.md
+*-FEATURE-ADDED.md
+*-FIX-APPLIED.md
+
+# Backup files
+*.backup
+*.bak
+*-backup.*
+
+# Lock files (keep package-lock.json but ignore others)
+yarn.lock
+pnpm-lock.yaml
+
+# Misc
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.vercel
+.netlify/
+
+
+
+
+
+
+

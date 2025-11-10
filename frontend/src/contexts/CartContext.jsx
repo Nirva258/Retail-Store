@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
 import { useAuth } from './AuthContext';
+import { cartAPI } from '../services/api';
 
 const CartContext = createContext();
 
@@ -33,7 +33,7 @@ export const CartProvider = ({ children }) => {
     
     setLoading(true);
     try {
-      const response = await axios.get('/api/cart');
+      const response = await cartAPI.getCart();
       setCartItems(response.data.items || []);
       setCartTotal(response.data.total || 0);
     } catch (error) {
@@ -43,16 +43,13 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const addToCart = async (productId, quantity = 1) => {
+  const addToCart = async (variantId, quantity = 1) => {
     if (!isAuthenticated) {
       return { success: false, error: 'Please login to add items to cart' };
     }
 
     try {
-      const response = await axios.post('/api/cart/add', {
-        product_id: productId,
-        quantity
-      });
+      const response = await cartAPI.addToCart(variantId, quantity);
       
       // Refresh cart after adding
       await fetchCart();
@@ -66,14 +63,14 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const updateCartItem = async (productId, quantity) => {
+  const updateCartItem = async (variantId, quantity) => {
     if (!isAuthenticated) return { success: false, error: 'Please login' };
 
     try {
       if (quantity <= 0) {
-        await axios.delete(`/api/cart/${productId}`);
+        await cartAPI.removeFromCart(variantId);
       } else {
-        await axios.put(`/api/cart/${productId}`, { quantity });
+        await cartAPI.updateCartItem(variantId, quantity);
       }
       
       await fetchCart();
@@ -87,11 +84,11 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const removeFromCart = async (productId) => {
+  const removeFromCart = async (variantId) => {
     if (!isAuthenticated) return { success: false, error: 'Please login' };
 
     try {
-      await axios.delete(`/api/cart/${productId}`);
+      await cartAPI.removeFromCart(variantId);
       await fetchCart();
       return { success: true };
     } catch (error) {
@@ -107,7 +104,7 @@ export const CartProvider = ({ children }) => {
     if (!isAuthenticated) return { success: false, error: 'Please login' };
 
     try {
-      await axios.delete('/api/cart');
+      await cartAPI.clearCart();
       setCartItems([]);
       setCartTotal(0);
       return { success: true };
@@ -124,8 +121,8 @@ export const CartProvider = ({ children }) => {
     return cartItems.reduce((total, item) => total + item.quantity, 0);
   };
 
-  const getCartItem = (productId) => {
-    return cartItems.find(item => item.product_id === productId);
+  const getCartItem = (variantId) => {
+    return cartItems.find(item => item.variant_id === variantId);
   };
 
   const value = {

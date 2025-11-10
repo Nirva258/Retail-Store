@@ -212,6 +212,29 @@ function Navbar() {
                   >
                     Orders
                   </Link>
+                  {/* Admin-only Store Manager link */}
+                  {user?.role === 'admin' && (
+                    <Link
+                      to="/store-manager"
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                        currentPath.pathname === '/store-manager' 
+                          ? 'text-amber-700 bg-amber-50' 
+                          : 'text-gray-700 hover:text-amber-700 hover:bg-amber-50'
+                      }`}
+                      style={{
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: '0.375rem',
+                        fontSize: '0.875rem',
+                        fontWeight: '500',
+                        textDecoration: 'none',
+                        transition: 'color 0.2s',
+                        color: currentPath.pathname === '/store-manager' ? '#b45309' : '#374151',
+                        backgroundColor: currentPath.pathname === '/store-manager' ? '#fef3c7' : 'transparent'
+                      }}
+                    >
+                      📊 Store Manager
+                    </Link>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="px-3 py-2 rounded-md text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 transition-colors duration-200"

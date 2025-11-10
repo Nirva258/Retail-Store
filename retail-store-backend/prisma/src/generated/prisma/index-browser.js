@@ -142,7 +142,7 @@ exports.Prisma.OrderScalarFieldEnum = {
 exports.Prisma.OrderItemScalarFieldEnum = {
   id: 'id',
   order_id: 'order_id',
-  product_id: 'product_id',
+  variant_id: 'variant_id',
   quantity: 'quantity',
   price: 'price',
   created_at: 'created_at'
@@ -153,11 +153,20 @@ exports.Prisma.ProductScalarFieldEnum = {
   name: 'name',
   description: 'description',
   price: 'price',
-  stock: 'stock',
   category: 'category',
+  image_url: 'image_url',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ProductVariantScalarFieldEnum = {
+  id: 'id',
+  product_id: 'product_id',
   size: 'size',
   color: 'color',
-  image_url: 'image_url',
+  stock: 'stock',
+  sku: 'sku',
+  price: 'price',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -186,10 +195,19 @@ exports.Prisma.PaymentScalarFieldEnum = {
 exports.Prisma.CartItemScalarFieldEnum = {
   id: 'id',
   user_id: 'user_id',
-  product_id: 'product_id',
+  variant_id: 'variant_id',
   quantity: 'quantity',
   created_at: 'created_at',
   updated_at: 'updated_at'
+};
+
+exports.Prisma.PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  token: 'token',
+  expires_at: 'expires_at',
+  used: 'used',
+  created_at: 'created_at'
 };
 
 exports.Prisma.SortOrder = {
@@ -213,9 +231,11 @@ exports.Prisma.ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   Product: 'Product',
+  ProductVariant: 'ProductVariant',
   Review: 'Review',
   Payment: 'Payment',
-  CartItem: 'CartItem'
+  CartItem: 'CartItem',
+  PasswordResetToken: 'PasswordResetToken'
 };
 
 /**

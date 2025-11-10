@@ -3,30 +3,50 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { productAPI, reviewAPI } from '../services/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
+import './ProductDetail.css';
 
 function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [reviewLoading, setReviewLoading] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   const { addToCart } = useCart();
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
+    console.log('🟢 ProductDetail Component Mounted! Product ID:', id);
+    console.log('🟢 Auth Status:', isAuthenticated);
     fetchProduct();
     fetchReviews();
   }, [id]);
+
+  useEffect(() => {
+    console.log('🟡 Product Updated:', product);
+    console.log('🟡 Selected Variant:', selectedVariant);
+  }, [product, selectedVariant]);
 
   const fetchProduct = async () => {
     try {
       const response = await productAPI.getProduct(id);
       setProduct(response.data);
+      
+      // Auto-select first available variant
+      if (response.data.variants && response.data.variants.length > 0) {
+        const firstAvailable = response.data.variants.find(v => v.stock > 0);
+        if (firstAvailable) {
+          setSelectedVariant(firstAvailable);
+        } else {
+          setSelectedVariant(response.data.variants[0]); // Select first even if out of stock
+        }
+      }
     } catch (error) {
       console.error('Error fetching product:', error);
       navigate('/products');
@@ -45,16 +65,50 @@ function ProductDetail() {
   };
 
   const handleAddToCart = async () => {
+    console.log('🛒 Add to Cart clicked!'); // Debug
+    console.log('📝 isAuthenticated:', isAuthenticated);
+    console.log('📦 selectedVariant:', selectedVariant);
+    console.log('🔢 quantity:', quantity);
+    
     if (!isAuthenticated) {
+      console.log('❌ Not authenticated, redirecting...');
       alert('Please login to add items to cart');
+      navigate('/login');
       return;
     }
 
-    const result = await addToCart(product.id, quantity);
-    if (result.success) {
-      alert('Item added to cart!');
-    } else {
-      alert(result.error);
+    if (!selectedVariant) {
+      console.log('❌ No variant selected');
+      alert('Please select a size');
+      return;
+    }
+
+    if (selectedVariant.stock <= 0) {
+      console.log('❌ Out of stock');
+      alert('This size is currently out of stock');
+      return;
+    }
+
+    console.log('✅ Adding to cart - Variant ID:', selectedVariant.id, 'Quantity:', quantity);
+    
+    setAddingToCart(true);
+    try {
+      const result = await addToCart(selectedVariant.id, quantity);
+      console.log('📨 Add to cart result:', result);
+      
+      if (result.success) {
+        alert('✅ Product added to cart!');
+        setQuantity(1); // Reset quantity
+        console.log('✅ Item added successfully!');
+      } else {
+        alert(result.error || 'Failed to add item to cart');
+        console.error('❌ Failed to add:', result.error);
+      }
+    } catch (error) {
+      console.error('💥 Error in handleAddToCart:', error);
+      alert('❌ An error occurred. Please check console for details.');
+    } finally {
+      setAddingToCart(false);
     }
   };
 
@@ -62,6 +116,7 @@ function ProductDetail() {
     e.preventDefault();
     if (!isAuthenticated) {
       alert('Please login to submit a review');
+      navigate('/login');
       return;
     }
 
@@ -93,19 +148,20 @@ function ProductDetail() {
     ));
   };
 
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="animate-pulse">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="bg-gray-300 h-96 rounded"></div>
-              <div className="space-y-4">
-                <div className="h-8 bg-gray-300 rounded w-3/4"></div>
-                <div className="h-4 bg-gray-300 rounded w-1/2"></div>
-                <div className="h-6 bg-gray-300 rounded w-1/4"></div>
-              </div>
-            </div>
+      <div className="product-detail-page">
+        <div className="product-detail-container">
+          <div className="product-loading">
+            <div className="loading-spinner-product"></div>
           </div>
         </div>
       </div>
@@ -114,13 +170,23 @@ function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900">Product not found</h1>
+      <div className="product-detail-page">
+        <div className="product-detail-container">
+          <div style={{ textAlign: 'center', padding: '4rem' }}>
+            <h1 style={{ fontSize: '2rem', fontWeight: '800', color: '#111827', marginBottom: '1rem' }}>
+              Product not found
+            </h1>
             <button
               onClick={() => navigate('/products')}
-              className="mt-4 px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800"
+              style={{ 
+                padding: '1rem 2rem', 
+                background: '#f59e0b', 
+                color: 'white', 
+                border: 'none', 
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: 'pointer'
+              }}
             >
               Back to Products
             </button>
@@ -131,204 +197,266 @@ function ProductDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="product-detail-page">
+      <div className="product-detail-container">
         {/* Breadcrumb */}
-        <nav className="mb-8">
-          <ol className="flex items-center space-x-2 text-sm text-gray-500">
-            <li><button onClick={() => navigate('/')} className="hover:text-gray-700">Home</button></li>
-            <li>/</li>
-            <li><button onClick={() => navigate('/products')} className="hover:text-gray-700">Products</button></li>
-            <li>/</li>
-            <li className="text-gray-900">{product.name}</li>
+        <nav className="breadcrumb">
+          <ol className="breadcrumb-list">
+            <li>
+              <button onClick={() => navigate('/')} className="breadcrumb-link" aria-label="Go to home page">
+                🏠 Home
+              </button>
+            </li>
+            <li>
+              <button onClick={() => navigate('/products')} className="breadcrumb-link" aria-label="Go to products page">
+                🛍️ Products
+              </button>
+            </li>
+            <li className="breadcrumb-current" title={product.name}>{product.name}</li>
           </ol>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Product Layout */}
+        <div className="product-layout">
           {/* Product Image */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
+          <div className="product-image-section">
             <img
               src={product.image_url || 'https://via.placeholder.com/600x600?text=No+Image'}
               alt={product.name}
-              className="w-full h-96 object-cover"
+              className="product-main-image"
             />
           </div>
 
           {/* Product Info */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
+          <div className="product-info-section">
+            <h1 className="product-title">{product.name}</h1>
             
-            <div className="flex items-center mb-4">
-              <div className="flex items-center">
-                {renderStars(Math.round(product.averageRating))}
-                <span className="ml-2 text-sm text-gray-600">
-                  {product.averageRating.toFixed(1)} ({product.reviewCount} reviews)
+            <div className="product-rating-row">
+              <div className="product-stars">
+                {renderStars(Math.round(product.averageRating || 0))}
+              </div>
+              <span className="product-rating-text">
+                {(product.averageRating || 0).toFixed(1)} ({product.reviewCount || 0} reviews)
+              </span>
+            </div>
+
+            <p className="product-description">{product.description}</p>
+
+            <div className="product-price">
+              ${selectedVariant?.price || product.price}
+            </div>
+
+            <div className="product-meta">
+              <div className="product-meta-item">
+                <span className="product-meta-label">Category</span>
+                <span className="product-meta-value">{product.category}</span>
+              </div>
+              {selectedVariant?.color && (
+                <div className="product-meta-item">
+                  <span className="product-meta-label">Color</span>
+                  <span className="product-meta-value">{selectedVariant.color}</span>
+                </div>
+              )}
+              <div className="product-meta-item">
+                <span className="product-meta-label">Stock</span>
+                <span className={`product-meta-value ${
+                  !selectedVariant ? 'stock-out' :
+                  selectedVariant.stock > 10 ? 'stock-in-stock' : 
+                  selectedVariant.stock > 0 ? 'stock-low' : 
+                  'stock-out'
+                }`}>
+                  {!selectedVariant 
+                    ? 'Select a size' 
+                    : selectedVariant.stock > 0 
+                      ? `${selectedVariant.stock} available` 
+                      : 'Out of stock'}
                 </span>
               </div>
-            </div>
-
-            <p className="text-lg text-gray-600 mb-6">{product.description}</p>
-
-            <div className="mb-6">
-              <span className="text-3xl font-bold text-gray-900">${product.price}</span>
-            </div>
-
-            <div className="mb-6">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="font-medium text-gray-700">Category:</span>
-                  <span className="ml-2 text-gray-600">{product.category}</span>
-                </div>
-                {product.size && (
-                  <div>
-                    <span className="font-medium text-gray-700">Size:</span>
-                    <span className="ml-2 text-gray-600">{product.size}</span>
-                  </div>
-                )}
-                {product.color && (
-                  <div>
-                    <span className="font-medium text-gray-700">Color:</span>
-                    <span className="ml-2 text-gray-600">{product.color}</span>
-                  </div>
-                )}
-                <div>
-                  <span className="font-medium text-gray-700">Stock:</span>
-                  <span className={`ml-2 ${product.stock > 10 ? 'text-green-600' : product.stock > 0 ? 'text-orange-600' : 'text-red-600'}`}>
-                    {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
-                  </span>
-                </div>
+              <div className="product-meta-item">
+                <span className="product-meta-label">Total Stock</span>
+                <span className="product-meta-value">{product.totalStock || 0}</span>
               </div>
             </div>
 
-            {/* Add to Cart */}
-            {product.stock > 0 ? (
-              <div className="space-y-4">
-                <div className="flex items-center space-x-4">
-                  <label htmlFor="quantity" className="text-sm font-medium text-gray-700">
-                    Quantity:
-                  </label>
-                  <select
-                    id="quantity"
-                    value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value))}
-                    className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
-                  >
-                    {Array.from({ length: Math.min(10, product.stock) }, (_, i) => (
-                      <option key={i + 1} value={i + 1}>
-                        {i + 1}
-                      </option>
-                    ))}
-                  </select>
+            {/* Size Selector */}
+            {product.variants && product.variants.length > 0 && (
+              <div className="size-selector-section">
+                <label className="size-selector-label">Select Size:</label>
+                <div className="size-options">
+                  {product.variants.map((variant) => (
+                    <button
+                      key={variant.id}
+                      onClick={() => setSelectedVariant(variant)}
+                      disabled={variant.stock === 0}
+                      className={`size-button ${selectedVariant?.id === variant.id ? 'selected' : ''}`}
+                      aria-label={`Size ${variant.size} ${variant.stock === 0 ? '(Out of stock)' : `(${variant.stock} available)`}`}
+                    >
+                      {variant.size}
+                      <div className="size-stock-indicator">
+                        {variant.stock === 0 ? '✗ Out' : `✓ ${variant.stock}`}
+                      </div>
+                    </button>
+                  ))}
                 </div>
-
-                <button
-                  onClick={handleAddToCart}
-                  className="w-full bg-gray-900 text-white py-3 px-6 rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-colors duration-200"
-                >
-                  Add to Cart
-                </button>
-              </div>
-            ) : (
-              <div className="text-center py-4">
-                <p className="text-red-600 font-medium">This product is currently out of stock</p>
               </div>
             )}
+
+            {/* Quantity Selector */}
+            <div className="quantity-selector">
+              <label className="quantity-label">Quantity:</label>
+              <div className="quantity-controls-detail">
+                <button
+                  onClick={() => {
+                    console.log('Decrease clicked');
+                    setQuantity(Math.max(1, quantity - 1));
+                  }}
+                  className="quantity-btn-detail"
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span className="quantity-value-detail">{quantity}</span>
+                <button
+                  onClick={() => {
+                    console.log('Increase clicked, current quantity:', quantity, 'stock:', selectedVariant?.stock);
+                    if (selectedVariant && quantity < selectedVariant.stock) {
+                      setQuantity(quantity + 1);
+                      console.log('New quantity:', quantity + 1);
+                    } else {
+                      console.log('Cannot increase - at max stock or no variant selected');
+                    }
+                  }}
+                  disabled={!selectedVariant || quantity >= (selectedVariant?.stock || 0)}
+                  className="quantity-btn-detail"
+                  aria-label="Increase quantity"
+                  title={!selectedVariant ? 'Select a size first' : quantity >= (selectedVariant?.stock || 0) ? `Max stock: ${selectedVariant?.stock}` : 'Increase quantity'}
+                >
+                  +
+                </button>
+              </div>
+              <p style={{ fontSize: '0.875rem', color: '#6B7280', marginTop: '0.5rem' }}>
+                {selectedVariant ? `Max available: ${selectedVariant.stock}` : 'Select a size to see availability'}
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="product-actions">
+              <button
+                onClick={(e) => {
+                  console.log('🔴 BUTTON CLICKED! Event:', e);
+                  console.log('🔴 selectedVariant:', selectedVariant);
+                  console.log('🔴 addingToCart:', addingToCart);
+                  handleAddToCart();
+                }}
+                disabled={!selectedVariant || selectedVariant.stock === 0 || addingToCart}
+                className="add-to-cart-btn-detail"
+                style={{ position: 'relative' }}
+              >
+                {addingToCart ? (
+                  <>
+                    <span style={{ marginRight: '8px' }}>Adding...</span>
+                    <div style={{ 
+                      width: '20px', 
+                      height: '20px', 
+                      border: '2px solid white', 
+                      borderTopColor: 'transparent',
+                      borderRadius: '50%',
+                      animation: 'spin 0.6s linear infinite'
+                    }}></div>
+                  </>
+                ) : (
+                  <>
+                    <svg style={{ width: '24px', height: '24px' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    {!selectedVariant ? 'Select a Size' : selectedVariant.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Reviews Section */}
-        <div className="mt-12 bg-white rounded-lg shadow-md p-6">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Customer Reviews</h2>
-            {isAuthenticated && (
+        <div className="reviews-section">
+          <div className="reviews-header">
+            <h2 className="reviews-title">Customer Reviews</h2>
+            {isAuthenticated && !showReviewForm && (
               <button
-                onClick={() => setShowReviewForm(!showReviewForm)}
-                className="px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800"
+                onClick={() => setShowReviewForm(true)}
+                className="write-review-btn"
               >
-                {showReviewForm ? 'Cancel' : 'Write a Review'}
+                Write a Review
               </button>
             )}
           </div>
 
           {/* Review Form */}
           {showReviewForm && (
-            <form onSubmit={handleSubmitReview} className="mb-8 p-4 bg-gray-50 rounded-lg">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Write a Review</h3>
-              <div className="space-y-4">
-                <div>
-                  <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-2">
-                    Rating
-                  </label>
-                  <select
-                    id="rating"
-                    value={reviewForm.rating}
-                    onChange={(e) => setReviewForm({ ...reviewForm, rating: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
-                  >
-                    <option value={1}>1 Star</option>
-                    <option value={2}>2 Stars</option>
-                    <option value={3}>3 Stars</option>
-                    <option value={4}>4 Stars</option>
-                    <option value={5}>5 Stars</option>
-                  </select>
+            <form onSubmit={handleSubmitReview} className="review-form">
+              <h3 className="review-form-title">Write Your Review</h3>
+              
+              <div className="form-group">
+                <label className="form-label">Rating</label>
+                <div className="rating-stars">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                      key={star}
+                      onClick={() => setReviewForm({ ...reviewForm, rating: star })}
+                      className={`rating-star ${star <= reviewForm.rating ? 'text-yellow-400' : 'text-gray-300'}`}
+                    >
+                      ★
+                    </span>
+                  ))}
                 </div>
-                <div>
-                  <label htmlFor="comment" className="block text-sm font-medium text-gray-700 mb-2">
-                    Comment
-                  </label>
-                  <textarea
-                    id="comment"
-                    value={reviewForm.comment}
-                    onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
-                    rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
-                    placeholder="Share your thoughts about this product..."
-                  />
-                </div>
-                <div className="flex space-x-4">
-                  <button
-                    type="submit"
-                    disabled={reviewLoading}
-                    className="px-6 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800 disabled:opacity-50"
-                  >
-                    {reviewLoading ? 'Submitting...' : 'Submit Review'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowReviewForm(false)}
-                    className="px-6 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200"
-                  >
-                    Cancel
-                  </button>
-                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Comment</label>
+                <textarea
+                  value={reviewForm.comment}
+                  onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                  required
+                  placeholder="Share your thoughts about this product..."
+                  className="form-textarea"
+                />
+              </div>
+
+              <div className="form-actions">
+                <button type="submit" disabled={reviewLoading} className="submit-review-btn">
+                  {reviewLoading ? 'Submitting...' : 'Submit Review'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowReviewForm(false)}
+                  className="cancel-review-btn"
+                >
+                  Cancel
+                </button>
               </div>
             </form>
           )}
 
           {/* Reviews List */}
-          {reviews.length > 0 ? (
-            <div className="space-y-6">
-              {reviews.map((review) => (
-                <div key={review.id} className="border-b border-gray-200 pb-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center">
-                      <span className="font-medium text-gray-900">{review.user.name}</span>
-                      <div className="flex items-center ml-2">
-                        {renderStars(review.rating)}
-                      </div>
-                    </div>
-                    <span className="text-sm text-gray-500">
-                      {new Date(review.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                  {review.comment && (
-                    <p className="text-gray-700">{review.comment}</p>
-                  )}
-                </div>
-              ))}
-            </div>
+          {reviews.length === 0 ? (
+            <p className="no-reviews">
+              No reviews yet. Be the first to review this product!
+            </p>
           ) : (
-            <p className="text-gray-500 text-center py-8">No reviews yet. Be the first to review this product!</p>
+            reviews.map((review) => (
+              <div key={review.id} className="review-card">
+                <div className="review-header">
+                  <div className="review-user-info">
+                    <span className="review-user-name">{review.user.name}</span>
+                    <span className="review-date">{formatDate(review.created_at)}</span>
+                  </div>
+                  <div className="review-rating">
+                    {renderStars(review.rating)}
+                  </div>
+                </div>
+                <p className="review-comment">{review.comment}</p>
+              </div>
+            ))
           )}
         </div>
       </div>

@@ -1,6 +1,8 @@
-import React, { useState } from 'react'; 
+import React, { useState, useEffect } from 'react'; 
 import { Link, useNavigate } from 'react-router-dom'; 
+import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
+import { sanitizeInput, validateName, validateEmail, validatePassword } from '../utils/security';
 import '../App.css';
           
 
@@ -13,9 +15,37 @@ function Signup() {
   const [confirmPass, setConfirmPass] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [emailAvailable, setEmailAvailable] = useState(null);
+  const [checkingEmail, setCheckingEmail] = useState(false);
 
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  // Real-time email availability check
+  useEffect(() => {
+    const checkEmailAvailability = async () => {
+      if (!userEmail || !validateEmail(userEmail)) {
+        setEmailAvailable(null);
+        return;
+      }
+
+      setCheckingEmail(true);
+      try {
+        const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/check-username`, {
+          email: userEmail
+        });
+        setEmailAvailable(response.data.available);
+      } catch (error) {
+        console.error('Error checking email availability:', error);
+        setEmailAvailable(null);
+      } finally {
+        setCheckingEmail(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(checkEmailAvailability, 500);
+    return () => clearTimeout(debounceTimer);
+  }, [userEmail]);
 
   // Handle form submission
   const handleSignup = async (e) => {
@@ -23,22 +53,43 @@ function Signup() {
     setIsLoading(true);
     setErrorMsg('');
 
+    // Sanitize inputs
+    const sanitizedName = sanitizeInput(fullName);
+    const sanitizedEmail = sanitizeInput(userEmail);
+    const sanitizedPassword = sanitizeInput(userPassword);
+
+    // Validate name
+    const nameValidation = validateName(sanitizedName);
+    if (!nameValidation.isValid) {
+      setErrorMsg(Object.values(nameValidation.errors).find(error => error) || 'Invalid name');
+      setIsLoading(false);
+      return;
+    }
+
+    // Validate email
+    if (!validateEmail(sanitizedEmail)) {
+      setErrorMsg('Please enter a valid email address');
+      setIsLoading(false);
+      return;
+    }
+
+    // Validate password
+    const passwordValidation = validatePassword(sanitizedPassword);
+    if (!passwordValidation.isValid) {
+      setErrorMsg(Object.values(passwordValidation.errors).find(error => error) || 'Invalid password');
+      setIsLoading(false);
+      return;
+    }
+
     // Check if passwords match
-    if (userPassword !== confirmPass) {
+    if (sanitizedPassword !== confirmPass) {
       setErrorMsg('Passwords do not match');
       setIsLoading(false);
       return;
     }
 
-    // Check password length
-    if (userPassword.length < 6) {
-      setErrorMsg('Password must be at least 6 characters long');
-      setIsLoading(false);
-      return;
-    }
-
     try {
-      const result = await register(fullName, userEmail, userPassword);
+      const result = await register(sanitizedName, sanitizedEmail, sanitizedPassword);
       if (result.success) {
         alert('Account created successfully! Please login.');
         navigate('/login');
@@ -103,6 +154,17 @@ function Signup() {
                 style={{width: '100%', padding: '0.75rem', fontSize: '1rem', border: '1px solid #d1d5db', borderRadius: '0.375rem', outline: 'none'}}
                 placeholder="Enter your email"
               />
+              {userEmail && validateEmail(userEmail) && (
+                <div className="mt-1 text-xs">
+                  {checkingEmail ? (
+                    <span className="text-gray-500">Checking availability...</span>
+                  ) : emailAvailable === true ? (
+                    <span className="text-green-600">✓ Email is available</span>
+                  ) : emailAvailable === false ? (
+                    <span className="text-red-600">✗ Email is already registered</span>
+                  ) : null}
+                </div>
+              )}
             </div>
 
             <div>

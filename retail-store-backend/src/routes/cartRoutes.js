@@ -9,11 +9,15 @@ router.get("/", authMiddleware, async (req, res) => {
     const cartItems = await req.prisma.cartItem.findMany({
       where: { user_id: req.user.id },
       include: {
-        product: {
+        variant: {
           include: {
-            reviews: {
-              select: {
-                rating: true
+            product: {
+              include: {
+                reviews: {
+                  select: {
+                    rating: true
+                  }
+                }
               }
             }
           }
@@ -23,20 +27,23 @@ router.get("/", authMiddleware, async (req, res) => {
 
     // Calculate total and add average rating to each item
     const cartWithDetails = cartItems.map(item => {
-      const avgRating = item.product.reviews.length > 0 
-        ? item.product.reviews.reduce((sum, review) => sum + review.rating, 0) / item.product.reviews.length
+      const avgRating = item.variant.product.reviews.length > 0 
+        ? item.variant.product.reviews.reduce((sum, review) => sum + review.rating, 0) / item.variant.product.reviews.length
         : 0;
       
       return {
         ...item,
-        product: {
-          ...item.product,
-          averageRating: Math.round(avgRating * 10) / 10
+        variant: {
+          ...item.variant,
+          product: {
+            ...item.variant.product,
+            averageRating: Math.round(avgRating * 10) / 10
+          }
         }
       };
     });
 
-    const total = cartWithDetails.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+    const total = cartWithDetails.reduce((sum, item) => sum + ((item.variant.price || item.variant.product.price) * item.quantity), 0);
 
     res.json({
       items: cartWithDetails,
@@ -51,27 +58,28 @@ router.get("/", authMiddleware, async (req, res) => {
 // Add item to cart
 router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
   try {
-    const { product_id, quantity = 1 } = req.body;
+    const { variant_id, quantity = 1 } = req.body;
 
-    // Check if product exists and has stock
-    const product = await req.prisma.product.findUnique({
-      where: { id: parseInt(product_id) }
+    // Check if variant exists and has stock
+    const productVariant = await req.prisma.productVariant.findUnique({
+      where: { id: parseInt(variant_id) },
+      include: { product: true }
     });
 
-    if (!product) {
-      return res.status(404).json({ error: "Product not found" });
+    if (!productVariant) {
+      return res.status(404).json({ error: "Product variant not found" });
     }
 
-    if (product.stock < quantity) {
+    if (productVariant.stock < quantity) {
       return res.status(400).json({ error: "Insufficient stock" });
     }
 
     // Check if item already exists in cart
     const existingItem = await req.prisma.cartItem.findUnique({
       where: {
-        user_id_product_id: {
+        user_id_variant_id: {
           user_id: req.user.id,
-          product_id: parseInt(product_id)
+          variant_id: parseInt(variant_id)
         }
       }
     });
@@ -79,19 +87,23 @@ router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
     if (existingItem) {
       // Update quantity
       const newQuantity = existingItem.quantity + quantity;
-      if (newQuantity > product.stock) {
+      if (newQuantity > productVariant.stock) {
         return res.status(400).json({ error: "Insufficient stock" });
       }
 
       const updatedItem = await req.prisma.cartItem.update({
         where: {
-          user_id_product_id: {
+          user_id_variant_id: {
             user_id: req.user.id,
-            product_id: parseInt(product_id)
+            variant_id: parseInt(variant_id)
           }
         },
         data: { quantity: newQuantity },
-        include: { product: true }
+        include: { 
+          variant: { 
+            include: { product: true } 
+          } 
+        }
       });
 
       res.json(updatedItem);
@@ -100,10 +112,14 @@ router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
       const newItem = await req.prisma.cartItem.create({
         data: {
           user_id: req.user.id,
-          product_id: parseInt(product_id),
+          variant_id: parseInt(variant_id),
           quantity
         },
-        include: { product: true }
+        include: { 
+          variant: { 
+            include: { product: true } 
+          } 
+        }
       });
 
       res.status(201).json(newItem);
@@ -115,18 +131,18 @@ router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
 });
 
 // Update cart item quantity
-router.put("/:product_id", authMiddleware, async (req, res) => {
+router.put("/:variant_id", authMiddleware, async (req, res) => {
   try {
     const { quantity } = req.body;
-    const product_id = parseInt(req.params.product_id);
+    const variant_id = parseInt(req.params.variant_id);
 
     if (quantity <= 0) {
       // Remove item from cart
       await req.prisma.cartItem.delete({
         where: {
-          user_id_product_id: {
+          user_id_variant_id: {
             user_id: req.user.id,
-            product_id
+            variant_id
           }
         }
       });
@@ -134,27 +150,32 @@ router.put("/:product_id", authMiddleware, async (req, res) => {
     }
 
     // Check stock availability
-    const product = await req.prisma.product.findUnique({
-      where: { id: product_id }
+    const productVariant = await req.prisma.productVariant.findUnique({
+      where: { id: variant_id },
+      include: { product: true }
     });
 
-    if (!product) {
-      return res.status(404).json({ error: "Product not found" });
+    if (!productVariant) {
+      return res.status(404).json({ error: "Product variant not found" });
     }
 
-    if (product.stock < quantity) {
+    if (productVariant.stock < quantity) {
       return res.status(400).json({ error: "Insufficient stock" });
     }
 
     const updatedItem = await req.prisma.cartItem.update({
       where: {
-        user_id_product_id: {
+        user_id_variant_id: {
           user_id: req.user.id,
-          product_id
+          variant_id
         }
       },
       data: { quantity },
-      include: { product: true }
+      include: { 
+        variant: { 
+          include: { product: true } 
+        } 
+      }
     });
 
     res.json(updatedItem);
@@ -165,15 +186,15 @@ router.put("/:product_id", authMiddleware, async (req, res) => {
 });
 
 // Remove item from cart
-router.delete("/:product_id", authMiddleware, async (req, res) => {
+router.delete("/:variant_id", authMiddleware, async (req, res) => {
   try {
-    const product_id = parseInt(req.params.product_id);
+    const variant_id = parseInt(req.params.variant_id);
 
     await req.prisma.cartItem.delete({
       where: {
-        user_id_product_id: {
+        user_id_variant_id: {
           user_id: req.user.id,
-          product_id
+          variant_id
         }
       }
     });
