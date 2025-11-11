@@ -356,12 +356,6 @@ This project is submitted as part of academic coursework at Mohawk College. All 
 - Program: Software Development (559)
 - Institution: Mohawk College
 
-## 📞 Support
-
-For support or questions, please contact:
-- Email: [your-email@example.com]
-- GitHub: [your-github-username]
-
 ## 🙏 Acknowledgments
 
 - React team for the excellent framework
