@@ -48,6 +48,7 @@ export const userAPI = {
   changePassword: (currentPassword, newPassword) => 
     api.put('/api/user/password', { currentPassword, newPassword }),
   getStats: () => api.get('/api/user/stats'),
+  getAllUsers: (params) => api.get('/api/user/admin/all', { params }),
 };
 
 export const productAPI = {

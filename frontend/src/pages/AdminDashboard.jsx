@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { productAPI, orderAPI, reviewAPI, userAPI } from '../services/api';
-import axios from 'axios';
 import './AdminDashboard.css';
 
 function AdminDashboard() {
@@ -27,6 +26,7 @@ function AdminDashboard() {
   });
   const [topProducts, setTopProducts] = useState([]);
   const [revenueByCategory, setRevenueByCategory] = useState([]);
+  const [salesPeriod, setSalesPeriod] = useState(7); // 7, 15, or 30 days
 
   // Products & Inventory
   const [products, setProducts] = useState([]);
@@ -65,7 +65,7 @@ function AdminDashboard() {
 
   useEffect(() => {
     fetchOverviewStats();
-    fetchSalesAnalytics();
+    fetchSalesAnalytics(salesPeriod);
   }, []);
 
   useEffect(() => {
@@ -79,7 +79,7 @@ function AdminDashboard() {
     } else if (activeTab === 'reviews') {
       fetchReviews();
     } else if (activeTab === 'analytics') {
-      fetchSalesAnalytics();
+      fetchSalesAnalytics(salesPeriod);
     }
   }, [activeTab]);
 
@@ -136,7 +136,7 @@ function AdminDashboard() {
     }
   };
 
-  const fetchSalesAnalytics = async () => {
+  const fetchSalesAnalytics = async (days = salesPeriod) => {
     try {
       console.log('📈 Fetching sales analytics...');
       const response = await orderAPI.getAllOrders({ limit: 1000 });
@@ -144,14 +144,14 @@ function AdminDashboard() {
       
       console.log('📊 Analytics Orders:', orders.length, 'orders found');
 
-      // Calculate daily sales (last 7 days)
-      const last7Days = Array.from({ length: 7 }, (_, i) => {
+      // Calculate daily sales (last N days based on selection)
+      const lastNDays = Array.from({ length: days }, (_, i) => {
         const date = new Date();
         date.setDate(date.getDate() - i);
         return date.toISOString().split('T')[0];
       }).reverse();
 
-      const dailySales = last7Days.map(date => {
+      const dailySales = lastNDays.map(date => {
         const dayOrders = orders.filter(order => 
           order.created_at && order.created_at.startsWith(date)
         );
@@ -252,14 +252,11 @@ function AdminDashboard() {
     setLoading(true);
     try {
       console.log('👥 Fetching customers...');
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/users/admin/all`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await userAPI.getAllUsers({ limit: 1000 });
       
       console.log('👥 Users Response:', response.data);
       const users = response.data.users || [];
-      const customerUsers = users.filter(u => u.role === 'customer');
+      const customerUsers = users.filter(u => u.role !== 'admin');
       
       console.log('✅ Found', customerUsers.length, 'customers');
       
@@ -349,12 +346,21 @@ function AdminDashboard() {
   const updateOrderStatus = async (orderId, status) => {
     try {
       await orderAPI.updateOrderStatus(orderId, status);
-      fetchOrders();
+      // Update local state immediately for better UX
+      setOrders(prevOrders => 
+        prevOrders.map(order => 
+          order.id === orderId ? { ...order, status } : order
+        )
+      );
       fetchOverviewStats();
-      alert('Order status updated successfully!');
+      // Show success message
+      const order = orders.find(o => o.id === orderId);
+      console.log(`✅ Order #${orderId} status updated to ${status}`);
     } catch (error) {
       console.error('Error updating order status:', error);
-      alert('Failed to update order status');
+      alert(`Failed to update order status: ${error.response?.data?.error || error.message}`);
+      // Refresh orders to get correct status
+      fetchOrders();
     }
   };
 
@@ -521,77 +527,198 @@ function AdminDashboard() {
 
         {/* Analytics Tab */}
         {activeTab === 'analytics' && (
-          <div className="space-y-6">
+          <div className="analytics-container">
             {/* Sales Chart */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">📈 Sales Performance (Last 7 Days)</h3>
-              <div className="space-y-3">
-                {salesData.daily.map((day, index) => {
-                  const maxRevenue = Math.max(...salesData.daily.map(d => d.revenue));
-                  const percentage = maxRevenue > 0 ? (day.revenue / maxRevenue) * 100 : 0;
-                  
-                  return (
-                    <div key={index}>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="font-medium text-gray-700">{day.date}</span>
-                        <span className="text-gray-900 font-semibold">${day.revenue.toFixed(2)} ({day.orders} orders)</span>
+            <div className="analytics-card sales-chart-card">
+              <div className="analytics-card-header">
+                <div>
+                  <h3 className="analytics-title">📈 Sales Performance</h3>
+                  <div className="period-selector">
+                    <button
+                      className={`period-btn ${salesPeriod === 7 ? 'active' : ''}`}
+                      onClick={() => {
+                        setSalesPeriod(7);
+                        fetchSalesAnalytics(7);
+                      }}
+                    >
+                      7 Days
+                    </button>
+                    <button
+                      className={`period-btn ${salesPeriod === 15 ? 'active' : ''}`}
+                      onClick={() => {
+                        setSalesPeriod(15);
+                        fetchSalesAnalytics(15);
+                      }}
+                    >
+                      15 Days
+                    </button>
+                    <button
+                      className={`period-btn ${salesPeriod === 30 ? 'active' : ''}`}
+                      onClick={() => {
+                        setSalesPeriod(30);
+                        fetchSalesAnalytics(30);
+                      }}
+                    >
+                      30 Days
+                    </button>
+                  </div>
+                </div>
+                <div className="analytics-icon sales-icon">📊</div>
+              </div>
+              <div className="analytics-content">
+                {salesData.daily.length > 0 ? (
+                  <div className="sales-chart-wrapper">
+                    {/* Chart Container with Y-Axis */}
+                    <div className="chart-container">
+                      {/* Y-Axis Labels */}
+                      <div className="chart-y-axis">
+                        {(() => {
+                          const maxRevenue = Math.max(...salesData.daily.map(d => d.revenue));
+                          const yAxisSteps = 5;
+                          const stepValue = maxRevenue / yAxisSteps;
+                          return Array.from({ length: yAxisSteps + 1 }, (_, i) => {
+                            const value = stepValue * (yAxisSteps - i);
+                            return (
+                              <div key={i} className="y-axis-label">
+                                ${value.toFixed(0)}
+                              </div>
+                            );
+                          });
+                        })()}
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div 
-                          className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500"
-                          style={{ width: `${percentage}%` }}
-                        />
+                      
+                      {/* Chart Area */}
+                      <div className="chart-area">
+                        {/* Grid Lines */}
+                        <div className="chart-grid">
+                          {Array.from({ length: 6 }, (_, i) => (
+                            <div key={i} className="grid-line"></div>
+                          ))}
+                        </div>
+                        
+                        {/* Chart Bars */}
+                        <div className="chart-bars-vertical">
+                          {salesData.daily.map((day, index) => {
+                            const maxRevenue = Math.max(...salesData.daily.map(d => d.revenue));
+                            const percentage = maxRevenue > 0 ? (day.revenue / maxRevenue) * 100 : 0;
+                            
+                            return (
+                              <div 
+                                key={index} 
+                                className="chart-bar-vertical-wrapper"
+                                style={{ animationDelay: `${index * 0.05}s` }}
+                              >
+                                <div className="bar-tooltip">
+                                  <div className="tooltip-content">
+                                    <div className="tooltip-date">{day.date}</div>
+                                    <div className="tooltip-revenue">${day.revenue.toFixed(2)}</div>
+                                    <div className="tooltip-orders">{day.orders} orders</div>
+                                  </div>
+                                </div>
+                                <div 
+                                  className="chart-bar-vertical"
+                                  style={{ height: `${percentage}%` }}
+                                >
+                                  <div className="bar-fill-gradient"></div>
+                                </div>
+                                <div className="bar-label">{day.date}</div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
-                  );
-                })}
+                    
+                    {/* Summary Stats */}
+                    <div className="chart-summary">
+                      <div className="summary-item">
+                        <span className="summary-label">Total Revenue</span>
+                        <span className="summary-value">
+                          ${salesData.daily.reduce((sum, day) => sum + day.revenue, 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="summary-item">
+                        <span className="summary-label">Total Orders</span>
+                        <span className="summary-value">
+                          {salesData.daily.reduce((sum, day) => sum + day.orders, 0)}
+                        </span>
+                      </div>
+                      <div className="summary-item">
+                        <span className="summary-label">Avg Daily</span>
+                        <span className="summary-value">
+                          ${(salesData.daily.reduce((sum, day) => sum + day.revenue, 0) / salesData.daily.length).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="no-data-message">No sales data available</div>
+                )}
               </div>
             </div>
 
             {/* Top Products */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">🏆 Top Selling Products</h3>
-              <div className="space-y-4">
-                {topProducts.map((product, index) => (
-                  <div key={index} className="flex items-center p-3 bg-gray-50 rounded-lg">
-                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center font-bold text-white">
-                      #{index + 1}
-                    </div>
-                    <div className="flex-1 ml-4">
-                      <p className="font-medium text-gray-900">{product.name}</p>
-                      <p className="text-sm text-gray-600">{product.quantity} units sold</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-green-600">${product.revenue.toFixed(2)}</p>
-                    </div>
+            <div className="analytics-card top-products-card">
+              <div className="analytics-card-header">
+                <h3 className="analytics-title">🏆 Top Selling Products</h3>
+                <div className="analytics-icon products-icon">⭐</div>
+              </div>
+              <div className="analytics-content">
+                {topProducts.length > 0 ? (
+                  <div className="top-products-list">
+                    {topProducts.map((product, index) => (
+                      <div key={index} className="top-product-item" style={{ animationDelay: `${index * 0.1}s` }}>
+                        <div className={`product-rank-badge rank-${index + 1}`}>
+                          #{index + 1}
+                        </div>
+                        <div className="product-info">
+                          <p className="product-name">{product.name}</p>
+                          <p className="product-details">{product.quantity} units sold</p>
+                        </div>
+                        <div className="product-revenue">
+                          <p className="revenue-amount">${product.revenue.toFixed(2)}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                ) : (
+                  <div className="no-data-message">No product sales data available</div>
+                )}
               </div>
             </div>
 
             {/* Revenue by Category */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">📊 Revenue by Category</h3>
-              <div className="space-y-3">
-                {revenueByCategory.map((cat, index) => {
-                  const maxRevenue = Math.max(...revenueByCategory.map(c => c.revenue));
-                  const percentage = maxRevenue > 0 ? (cat.revenue / maxRevenue) * 100 : 0;
-                  
-                  return (
-                    <div key={index}>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="font-medium text-gray-700 capitalize">{cat.category}</span>
-                        <span className="text-gray-900 font-semibold">${cat.revenue.toFixed(2)}</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div 
-                          className="bg-gradient-to-r from-purple-500 to-purple-600 h-3 rounded-full transition-all duration-500"
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+            <div className="analytics-card category-revenue-card">
+              <div className="analytics-card-header">
+                <h3 className="analytics-title">📊 Revenue by Category</h3>
+                <div className="analytics-icon category-icon">💼</div>
+              </div>
+              <div className="analytics-content">
+                {revenueByCategory.length > 0 ? (
+                  <div className="chart-bars">
+                    {revenueByCategory.map((cat, index) => {
+                      const maxRevenue = Math.max(...revenueByCategory.map(c => c.revenue));
+                      const percentage = maxRevenue > 0 ? (cat.revenue / maxRevenue) * 100 : 0;
+                      
+                      return (
+                        <div key={index} className="chart-bar-item" style={{ animationDelay: `${index * 0.1}s` }}>
+                          <div className="chart-bar-header">
+                            <span className="chart-bar-label capitalize">{cat.category}</span>
+                            <span className="chart-bar-value">${cat.revenue.toFixed(2)}</span>
+                          </div>
+                          <div className="chart-bar-container">
+                            <div 
+                              className="chart-bar-fill purple"
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="no-data-message">No category revenue data available</div>
+                )}
               </div>
             </div>
           </div>
@@ -599,177 +726,171 @@ function AdminDashboard() {
 
         {/* Products Tab */}
         {activeTab === 'products' && (
-          <div className="space-y-6">
+          <div className="products-tab-container">
             {/* Add Product Form */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">➕ Add New Product</h2>
-              <form onSubmit={handleProductSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
-                  <input
-                    type="text"
-                    value={productForm.name}
-                    onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Price ($)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={productForm.price}
-                    onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Stock</label>
-                  <input
-                    type="number"
-                    value={productForm.stock}
-                    onChange={(e) => setProductForm({ ...productForm, stock: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                  <select
-                    value={productForm.category}
-                    onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  >
-                    <option value="">Select Category</option>
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                    <option value="kids">Kids</option>
-                    <option value="shoes">Shoes</option>
-                    <option value="accessories">Accessories</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Size</label>
-                  <input
-                    type="text"
-                    value={productForm.size}
-                    onChange={(e) => setProductForm({ ...productForm, size: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g., S, M, L, XL or 8, 9, 10"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
-                  <input
-                    type="text"
-                    value={productForm.color}
-                    onChange={(e) => setProductForm({ ...productForm, color: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g., Black, White, Blue"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                  <textarea
-                    value={productForm.description}
-                    onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    rows={3}
-                    placeholder="Product description..."
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Image URL</label>
-                  <input
-                    type="url"
-                    value={productForm.image_url}
-                    onChange={(e) => setProductForm({ ...productForm, image_url: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 disabled:opacity-50 font-medium shadow-lg"
-                  >
-                    {loading ? 'Adding Product...' : '✅ Add Product'}
-                  </button>
+            <div className="analytics-card product-form-card">
+              <div className="analytics-card-header">
+                <h2 className="analytics-title">➕ Add New Product</h2>
+                <div className="analytics-icon product-form-icon">📝</div>
+              </div>
+              <form onSubmit={handleProductSubmit} className="product-form">
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label className="form-label">Product Name</label>
+                    <input
+                      type="text"
+                      value={productForm.name}
+                      onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
+                      className="form-input"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Price ($)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={productForm.price}
+                      onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+                      className="form-input"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Stock</label>
+                    <input
+                      type="number"
+                      value={productForm.stock}
+                      onChange={(e) => setProductForm({ ...productForm, stock: e.target.value })}
+                      className="form-input"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Category</label>
+                    <select
+                      value={productForm.category}
+                      onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
+                      className="form-input"
+                      required
+                    >
+                      <option value="">Select Category</option>
+                      <option value="men">Men</option>
+                      <option value="women">Women</option>
+                      <option value="kids">Kids</option>
+                      <option value="shoes">Shoes</option>
+                      <option value="accessories">Accessories</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Size</label>
+                    <input
+                      type="text"
+                      value={productForm.size}
+                      onChange={(e) => setProductForm({ ...productForm, size: e.target.value })}
+                      className="form-input"
+                      placeholder="e.g., S, M, L, XL or 8, 9, 10"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Color</label>
+                    <input
+                      type="text"
+                      value={productForm.color}
+                      onChange={(e) => setProductForm({ ...productForm, color: e.target.value })}
+                      className="form-input"
+                      placeholder="e.g., Black, White, Blue"
+                    />
+                  </div>
+                  <div className="form-group full-width">
+                    <label className="form-label">Description</label>
+                    <textarea
+                      value={productForm.description}
+                      onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
+                      className="form-input form-textarea"
+                      rows={3}
+                      placeholder="Product description..."
+                    />
+                  </div>
+                  <div className="form-group full-width">
+                    <label className="form-label">Image URL</label>
+                    <input
+                      type="url"
+                      value={productForm.image_url}
+                      onChange={(e) => setProductForm({ ...productForm, image_url: e.target.value })}
+                      className="form-input"
+                      placeholder="https://example.com/image.jpg"
+                    />
+                  </div>
+                  <div className="form-group full-width">
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="submit-product-btn"
+                    >
+                      {loading ? 'Adding Product...' : '✅ Add Product'}
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>
 
             {/* Products List */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden">
-              <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-900">📦 All Products ({products.length})</h2>
+            <div className="analytics-card products-list-card">
+              <div className="analytics-card-header">
+                <h2 className="analytics-title">📦 All Products ({products.length})</h2>
+                <div className="analytics-icon products-list-icon">📊</div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {products.slice(0, 50).map((product) => {
-                      const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
-                      return (
-                        <tr key={product.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="flex items-center">
-                              <img
-                                src={product.image_url || 'https://via.placeholder.com/40x40?text=No+Image'}
-                                alt={product.name}
-                                className="h-10 w-10 object-cover rounded"
-                              />
-                              <div className="ml-4">
-                                <div className="text-sm font-medium text-gray-900">{product.name}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">${product.price}</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            <span className={`font-semibold ${totalStock < 10 ? 'text-red-600' : 'text-green-600'}`}>
-                              {totalStock}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full capitalize">
-                              {product.category}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {totalStock === 0 ? (
-                              <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full">Out of Stock</span>
-                            ) : totalStock < 10 ? (
-                              <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-full">Low Stock</span>
-                            ) : (
-                              <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">In Stock</span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm">
+              <div className="products-table-wrapper">
+                <div className="products-grid">
+                  {products.slice(0, 50).map((product) => {
+                    const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
+                    return (
+                      <div key={product.id} className="product-card">
+                        <div className="product-image-container">
+                          <img
+                            src={product.image_url || 'https://via.placeholder.com/200x200?text=No+Image'}
+                            alt={product.name}
+                            className="product-image"
+                          />
+                          <div className="product-overlay">
                             <button
                               onClick={() => handleDeleteProduct(product.id)}
-                              className="text-red-600 hover:text-red-900 font-medium"
+                              className="delete-product-btn"
                             >
                               🗑️ Delete
                             </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          </div>
+                        </div>
+                        <div className="product-card-content">
+                          <h3 className="product-card-name">{product.name}</h3>
+                          <div className="product-card-details">
+                            <div className="product-detail-item">
+                              <span className="detail-label">Price</span>
+                              <span className="detail-value price-value">${product.price}</span>
+                            </div>
+                            <div className="product-detail-item">
+                              <span className="detail-label">Stock</span>
+                              <span className={`detail-value stock-value ${totalStock < 10 ? 'low-stock' : totalStock === 0 ? 'out-of-stock' : 'in-stock'}`}>
+                                {totalStock}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="product-card-footer">
+                            <span className="category-badge capitalize">{product.category}</span>
+                            {totalStock === 0 ? (
+                              <span className="status-badge out-of-stock-badge">Out of Stock</span>
+                            ) : totalStock < 10 ? (
+                              <span className="status-badge low-stock-badge">Low Stock</span>
+                            ) : (
+                              <span className="status-badge in-stock-badge">In Stock</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -777,141 +898,191 @@ function AdminDashboard() {
 
         {/* Orders Tab */}
         {activeTab === 'orders' && (
-          <div className="bg-white rounded-xl shadow-md overflow-hidden">
-            <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-900">🛒 Orders Management ({orders.length})</h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order ID</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {orders.map((order) => (
-                    <tr key={order.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">#{order.id}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.user?.name || 'N/A'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">${order.total.toFixed(2)}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.order_items?.length || 0}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-3 py-1 text-xs font-bold rounded-full ${
-                          order.status === 'delivered' ? 'bg-green-100 text-green-800' :
-                          order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
-                          order.status === 'processing' ? 'bg-yellow-100 text-yellow-800' :
-                          order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
-                          'bg-gray-100 text-gray-800'
-                        }`}>
-                          {order.status.toUpperCase()}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {new Date(order.created_at).toLocaleDateString()}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <select
-                          value={order.status}
-                          onChange={(e) => updateOrderStatus(order.id, e.target.value)}
-                          className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="pending">Pending</option>
-                          <option value="processing">Processing</option>
-                          <option value="shipped">Shipped</option>
-                          <option value="delivered">Delivered</option>
-                          <option value="cancelled">Cancelled</option>
-                        </select>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="orders-tab-container">
+            <div className="analytics-card orders-list-card">
+              <div className="analytics-card-header">
+                <h2 className="analytics-title">🛒 Orders Management ({orders.length})</h2>
+                <div className="analytics-icon orders-icon">📦</div>
+              </div>
+              <div className="orders-grid-wrapper">
+                {orders.length > 0 ? (
+                  <div className="orders-grid">
+                    {orders.map((order) => (
+                      <div key={order.id} className="order-card">
+                        <div className="order-card-header">
+                          <div className="order-id-section">
+                            <span className="order-id-label">Order ID</span>
+                            <span className="order-id-value">#{order.id}</span>
+                          </div>
+                          <div className={`order-status-badge status-${order.status}`}>
+                            {order.status.toUpperCase()}
+                          </div>
+                        </div>
+                        
+                        <div className="order-card-body">
+                          <div className="order-info-row">
+                            <div className="order-info-item">
+                              <span className="info-icon">👤</span>
+                              <div className="info-content">
+                                <span className="info-label">Customer</span>
+                                <span className="info-value">{order.user?.name || 'N/A'}</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="order-details-grid">
+                            <div className="order-detail-item">
+                              <span className="detail-icon">💰</span>
+                              <div className="detail-content">
+                                <span className="detail-label">Total</span>
+                                <span className="detail-value order-total">${order.total.toFixed(2)}</span>
+                              </div>
+                            </div>
+                            <div className="order-detail-item">
+                              <span className="detail-icon">📦</span>
+                              <div className="detail-content">
+                                <span className="detail-label">Items</span>
+                                <span className="detail-value">{order.order_items?.length || 0}</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="order-date-section">
+                            <span className="date-icon">📅</span>
+                            <span className="order-date">{new Date(order.created_at).toLocaleDateString('en-US', { 
+                              year: 'numeric', 
+                              month: 'short', 
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="order-card-footer">
+                          <div className="status-update-section">
+                            <label className="status-select-label">
+                              <span className="status-label-icon">🔄</span>
+                              Update Status:
+                            </label>
+                            <select
+                              key={`order-status-${order.id}-${order.status}`}
+                              value={order.status}
+                              onChange={(e) => {
+                                const newStatus = e.target.value;
+                                const oldStatus = order.status;
+                                if (newStatus === oldStatus) return;
+                                
+                                if (window.confirm(`Change order #${order.id} status from ${oldStatus.toUpperCase()} to ${newStatus.toUpperCase()}?`)) {
+                                  updateOrderStatus(order.id, newStatus);
+                                }
+                                // The key ensures React resets the select if status doesn't change
+                              }}
+                              className="order-status-select"
+                            >
+                              <option value="pending">⏳ Pending</option>
+                              <option value="processing">⚙️ Processing</option>
+                              <option value="shipped">🚚 Shipped</option>
+                              <option value="delivered">✅ Delivered</option>
+                              <option value="cancelled">❌ Cancelled</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="no-data-message">No orders available</div>
+                )}
+              </div>
             </div>
           </div>
         )}
 
         {/* Customers Tab */}
         {activeTab === 'customers' && (
-          <div className="space-y-6">
+          <div className="customers-tab-container">
             {/* Customer Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-xl shadow-md p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">Total Customers</p>
-                    <p className="text-3xl font-bold text-gray-900">{customerStats.totalCustomers}</p>
+            <div className="customer-stats-grid">
+              <div className="analytics-card customer-stat-card stat-total">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <span className="stat-label">Total Customers</span>
+                    <span className="stat-value">{customerStats.totalCustomers}</span>
                   </div>
-                  <div className="p-3 bg-purple-100 rounded-lg">
-                    <span className="text-2xl">👥</span>
-                  </div>
+                  <div className="stat-icon">👥</div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl shadow-md p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">New This Month</p>
-                    <p className="text-3xl font-bold text-green-600">{customerStats.newThisMonth}</p>
+              <div className="analytics-card customer-stat-card stat-new">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <span className="stat-label">New This Month</span>
+                    <span className="stat-value stat-value-green">{customerStats.newThisMonth}</span>
                   </div>
-                  <div className="p-3 bg-green-100 rounded-lg">
-                    <span className="text-2xl">📈</span>
-                  </div>
+                  <div className="stat-icon">📈</div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl shadow-md p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">Active Customers</p>
-                    <p className="text-3xl font-bold text-blue-600">{customerStats.activeCustomers}</p>
+              <div className="analytics-card customer-stat-card stat-active">
+                <div className="stat-content">
+                  <div className="stat-info">
+                    <span className="stat-label">Active Customers</span>
+                    <span className="stat-value stat-value-blue">{customerStats.activeCustomers}</span>
                   </div>
-                  <div className="p-3 bg-blue-100 rounded-lg">
-                    <span className="text-2xl">✅</span>
-                  </div>
+                  <div className="stat-icon">✅</div>
                 </div>
               </div>
             </div>
 
             {/* Customer List */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden">
-              <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-900">👥 Customer Directory</h2>
+            <div className="analytics-card customers-list-card">
+              <div className="analytics-card-header">
+                <h2 className="analytics-title">👥 Customer Directory ({customers.length})</h2>
+                <div className="analytics-icon customers-icon">👤</div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+              <div className="customers-grid-wrapper">
+                {customers.length > 0 ? (
+                  <div className="customers-grid">
                     {customers.map((customer) => (
-                      <tr key={customer.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{customer.id}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{customer.name}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{customer.email}</td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full capitalize">
-                            {customer.role}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {new Date(customer.created_at).toLocaleDateString()}
-                        </td>
-                      </tr>
+                      <div key={customer.id} className="customer-card">
+                        <div className="customer-card-header">
+                          <div className="customer-avatar">
+                            {customer.name.charAt(0).toUpperCase()}
+                          </div>
+                          <div className={`customer-role-badge role-${customer.role}`}>
+                            {customer.role === 'admin' ? '👑 Admin' : '👤 Customer'}
+                          </div>
+                        </div>
+                        <div className="customer-card-body">
+                          <h3 className="customer-name">{customer.name}</h3>
+                          <div className="customer-details">
+                            <div className="customer-detail-item">
+                              <span className="detail-icon">📧</span>
+                              <span className="detail-text">{customer.email}</span>
+                            </div>
+                            <div className="customer-detail-item">
+                              <span className="detail-icon">🆔</span>
+                              <span className="detail-text">ID: #{customer.id}</span>
+                            </div>
+                            <div className="customer-detail-item">
+                              <span className="detail-icon">📅</span>
+                              <span className="detail-text">
+                                Joined {new Date(customer.created_at).toLocaleDateString('en-US', { 
+                                  year: 'numeric', 
+                                  month: 'short', 
+                                  day: 'numeric'
+                                })}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                ) : (
+                  <div className="no-data-message">No customers found</div>
+                )}
               </div>
             </div>
           </div>

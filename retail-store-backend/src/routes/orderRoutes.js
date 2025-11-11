@@ -210,7 +210,11 @@ router.put("/:id/status", authMiddleware, adminMiddleware, async (req, res) => {
         },
         order_items: {
           include: {
-            product: true
+            variant: {
+              include: {
+                product: true
+              }
+            }
           }
         }
       }

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcrypt");
-const { authMiddleware } = require("../middleware/auth");
+const { authMiddleware, adminMiddleware } = require("../middleware/auth");
 
 // Get user profile
 router.get("/profile", authMiddleware, async (req, res) => {
@@ -109,6 +109,43 @@ router.put("/password", authMiddleware, async (req, res) => {
     res.json({ message: "Password updated successfully" });
   } catch (error) {
     console.error("Error updating password:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// Get all users (admin only)
+router.get("/admin/all", authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const { page = 1, limit = 100 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
+    const [users, total] = await Promise.all([
+      req.prisma.user.findMany({
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          created_at: true
+        },
+        orderBy: { created_at: 'desc' },
+        skip,
+        take: parseInt(limit)
+      }),
+      req.prisma.user.count()
+    ]);
+
+    res.json({
+      users,
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / parseInt(limit)),
+        totalItems: total,
+        itemsPerPage: parseInt(limit)
+      }
+    });
+  } catch (error) {
+    console.error("Error fetching all users:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 });
