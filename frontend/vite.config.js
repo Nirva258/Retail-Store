@@ -10,7 +10,9 @@ export default defineConfig({
     allowedHosts: [
       'retail-store-frontend-production.up.railway.app',
       '.railway.app',
-      '.up.railway.app'
+      '.up.railway.app',
+      'irvaretail.it.com',      
+      'www.irvaretail.it.com'
     ]
   },
   server: {
