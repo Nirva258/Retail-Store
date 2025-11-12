@@ -1,20 +1,36 @@
 const { body, validationResult } = require('express-validator');
-const createDOMPurify = require('dompurify');
-const { JSDOM } = require('jsdom');
 
-// Create DOMPurify instance
-const window = new JSDOM('').window;
-const DOMPurify = createDOMPurify(window);
+// Lazy load DOMPurify to avoid ESM compatibility issues
+let DOMPurify = null;
+const getDOMPurify = () => {
+  if (!DOMPurify) {
+    try {
+      const createDOMPurify = require('dompurify');
+      const { JSDOM } = require('jsdom');
+      const window = new JSDOM('').window;
+      DOMPurify = createDOMPurify(window);
+    } catch (error) {
+      console.warn('DOMPurify initialization failed, using basic sanitization:', error.message);
+      return null;
+    }
+  }
+  return DOMPurify;
+};
 
 // Input sanitization middleware
 const sanitizeInput = (req, res, next) => {
   // Sanitize string inputs
   const sanitizeString = (str) => {
     if (typeof str !== 'string') return str;
-    return DOMPurify.sanitize(str, { 
-      ALLOWED_TAGS: [],
-      ALLOWED_ATTR: []
-    });
+    const purify = getDOMPurify();
+    if (purify) {
+      return purify.sanitize(str, { 
+        ALLOWED_TAGS: [],
+        ALLOWED_ATTR: []
+      });
+    }
+    // Fallback: basic HTML tag removal if DOMPurify fails
+    return str.replace(/<[^>]*>/g, '').trim();
   };
 
   // Sanitize request body
@@ -244,7 +260,7 @@ const createEndpointRateLimit = (windowMs, maxRequests) => {
 // Specific rate limits for sensitive endpoints
 const authRateLimit = createEndpointRateLimit(
   15 * 60 * 1000, 
-  process.env.NODE_ENV === 'production' ? 5 : 100 // 5 attempts in production, 100 in development
+  process.env.NODE_ENV === 'production' ? 50 : 100 // 50 attempts in production, 100 in development
 );
 const cartRateLimit = createEndpointRateLimit(1 * 60 * 1000, 20); // 20 requests per minute
 const reviewRateLimit = createEndpointRateLimit(60 * 1000, 3); // 3 reviews per minute

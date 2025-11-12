@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "npx prisma migrate deploy && node src/server.js",
     "dev": "nodemon src/server.js",
-    "build": "echo 'No build step required'",
+    "build": "npx prisma generate",
+    "postinstall": "npx prisma generate",
     "seed": "node src/seed.js",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

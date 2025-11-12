@@ -9,18 +9,17 @@ datasource db {
 }
 
 model User {
-  id                    Int                  @id @default(autoincrement())
-  name                  String
-  email                 String               @unique
-  password_hash         String
-  role                  String               @default("customer")
-  email_verified        Boolean              @default(false)
-  created_at            DateTime             @default(now())
-  updated_at            DateTime             @updatedAt
-  orders                Order[]
-  reviews               Review[]
-  cart_items            CartItem[]
-  password_reset_tokens PasswordResetToken[]
+  id            Int                  @id @default(autoincrement())
+  name          String
+  email         String               @unique
+  password_hash String
+  role          String               @default("customer")
+  created_at    DateTime             @default(now())
+  updated_at    DateTime             @updatedAt
+  orders        Order[]
+  reviews       Review[]
+  cart_items    CartItem[]
+  reset_tokens  PasswordResetToken[]
 }
 
 model Order {

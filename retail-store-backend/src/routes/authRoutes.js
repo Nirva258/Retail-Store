@@ -32,7 +32,7 @@ router.post("/register", authRateLimit, validateRegistration, async (req, res, n
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await req.prisma.user.create({
-      data: { name, email, password_hash: hashedPassword, role: "customer", email_verified: false },
+      data: { name, email, password_hash: hashedPassword, role: "customer" },
     });
 
     // In a real application, send verification email here

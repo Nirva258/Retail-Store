@@ -39,17 +39,21 @@ app.use(helmet({
 }));
 
 // CORS configuration
+const corsOrigins = process.env.CORS_ORIGIN 
+  ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+  : process.env.NODE_ENV === 'production' 
+    ? [] 
+    : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
+
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? ['https://your-frontend-domain.vercel.app'] 
-    : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'],
+  origin: corsOrigins.length > 0 ? corsOrigins : true, // Allow all origins if CORS_ORIGIN not set
   credentials: true
 }));
 
 // Rate limiting - Very lenient for development
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'production' ? 100 : 10000, // 10000 requests in dev, 100 in production
+  max: process.env.NODE_ENV === 'production' ? 500 : 10000, // 500 requests in production, 10000 in dev
   message: "Too many requests from this IP, please try again later.",
   standardHeaders: true,
   legacyHeaders: false,
