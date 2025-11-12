@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
-import { authAPI } from '../services/api';
+import { authAPI, userAPI } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -17,25 +16,12 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(localStorage.getItem('token'));
 
-  // Configure axios defaults
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common['Authorization'];
-    }
-  }, [token]);
-
   // Check if user is logged in on app start
   useEffect(() => {
     const checkAuth = async () => {
       if (token) {
         try {
-          const response = await axios.get('http://localhost:3000/api/user/profile', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          });
+          const response = await userAPI.getProfile();
           setUser(response.data);
           console.log('User profile loaded:', response.data);
         } catch (error) {
@@ -86,12 +72,11 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     setToken(null);
     setUser(null);
-    delete axios.defaults.headers.common['Authorization'];
   };
 
   const updateProfile = async (profileData) => {
     try {
-      const response = await axios.put('/api/user/profile', profileData);
+      const response = await userAPI.updateProfile(profileData);
       setUser(response.data);
       return { success: true };
     } catch (error) {
@@ -105,7 +90,7 @@ export const AuthProvider = ({ children }) => {
 
   const changePassword = async (currentPassword, newPassword) => {
     try {
-      await axios.put('/api/user/password', { currentPassword, newPassword });
+      await userAPI.changePassword(currentPassword, newPassword);
       return { success: true };
     } catch (error) {
       console.error('Password change failed:', error);
