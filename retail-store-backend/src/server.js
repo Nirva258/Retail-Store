@@ -26,6 +26,35 @@ const userRoutes = require("./routes/userRoutes");
 const prisma = new PrismaClient();
 const app = express();
 
+// CORS configuration - MUST be before all other middleware
+const corsOrigins = process.env.CORS_ORIGIN 
+  ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+  : process.env.NODE_ENV === 'production' 
+    ? ['https://irvaretail.it.com'] 
+    : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow requests with no origin 
+    if (!origin) return callback(null, true);
+    
+    if (corsOrigins.length > 0) {
+      if (corsOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    } else {
+      callback(null, true);
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  preflightContinue: false,
+  optionsSuccessStatus: 204
+}));
+
 // Security middleware
 app.use(helmet({
   contentSecurityPolicy: {
@@ -36,20 +65,7 @@ app.use(helmet({
       imgSrc: ["'self'", "data:", "https:"],
     },
   },
-}));
-
-// CORS configuration
-const corsOrigins = process.env.CORS_ORIGIN 
-  ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
-  : process.env.NODE_ENV === 'production' 
-    ? ['https://irvaretail.it.com'] 
-    : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
-
-app.use(cors({
-  origin: corsOrigins.length > 0 ? corsOrigins : true, // Allow all origins if CORS_ORIGIN not set
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
 // Rate limiting - Very lenient for development
@@ -60,6 +76,8 @@ const limiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req) => {
+    // Skip rate limiting for OPTIONS requests (CORS preflight)
+    if (req.method === 'OPTIONS') return true;
     // Skip rate limiting for localhost in development
     return process.env.NODE_ENV === 'development' && req.ip === '127.0.0.1';
   }
@@ -67,9 +85,20 @@ const limiter = rateLimit({
 
 app.use(limiter);
 
-// Security middleware
-app.use(sanitizeInput);
-app.use(sqlInjectionProtection);
+// Security middleware - skip for OPTIONS requests (CORS preflight)
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    return next();
+  }
+  sanitizeInput(req, res, next);
+});
+
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    return next();
+  }
+  sqlInjectionProtection(req, res, next);
+});
 
 // Apply CSRF protection only to non-API routes
 app.use((req, res, next) => {
