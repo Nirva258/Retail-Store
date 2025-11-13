@@ -28,6 +28,24 @@ body {
 .main-content {
   flex: 1;
   min-height: calc(100vh - 200px);
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+}
+
+/* Global container padding fix - prevents content touching edges */
+.app > * {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* Ensure all page containers have proper padding */
+.page-container,
+.container,
+.container-sm,
+.container-lg {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
 }
 
 /* Loading States */
