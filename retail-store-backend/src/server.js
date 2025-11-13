@@ -29,28 +29,30 @@ const app = express();
 // CORS configuration - MUST be before all other middleware
 const corsOrigins = process.env.CORS_ORIGIN 
   ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
-  : process.env.NODE_ENV === 'production' 
-    ? ['https://irvaretail.it.com'] 
-    : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
+  : ['https://irvaretail.it.com', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
+
+console.log('🌐 CORS Origins:', corsOrigins);
+console.log('🌍 NODE_ENV:', process.env.NODE_ENV);
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin 
-    if (!origin) return callback(null, true);
+    // Allow requests with no origin (like mobile apps, Postman, etc.)
+    if (!origin) {
+      return callback(null, true);
+    }
     
-    if (corsOrigins.length > 0) {
-      if (corsOrigins.indexOf(origin) !== -1) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    } else {
+    // Check if origin is in allowed list
+    if (corsOrigins.includes(origin)) {
       callback(null, true);
+    } else {
+      console.log('❌ CORS blocked origin:', origin);
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  exposedHeaders: ['Content-Type', 'Authorization'],
   preflightContinue: false,
   optionsSuccessStatus: 204
 }));
@@ -116,6 +118,20 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use((req, res, next) => {
   req.prisma = prisma;
   next();
+});
+
+// Explicit OPTIONS handler for all API routes (CORS preflight)
+app.options('*', (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && corsOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.sendStatus(204);
+  } else {
+    res.sendStatus(403);
+  }
 });
 
 // Health check endpoint
