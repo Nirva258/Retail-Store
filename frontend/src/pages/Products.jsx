@@ -17,6 +17,7 @@ function Products() {
   
   // Filters
   const [searchText, setSearchText] = useState('');
+  const [searchQuery, setSearchQuery] = useState(''); // Debounced search
   const [activeCat, setActiveCat] = useState('All');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
@@ -40,10 +41,20 @@ function Products() {
     }
   }, [location.search]);
 
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchQuery(searchText);
+      setPageNum(1); // Reset to first page on new search
+    }, 500); // 500ms debounce
+
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
   useEffect(() => {
     loadItems();
     loadCats();
-  }, [pageNum, searchText, activeCat, priceMin, priceMax, sortField, sortDir]);
+  }, [pageNum, searchQuery, activeCat, priceMin, priceMax, sortField, sortDir]);
 
   const loadItems = async () => {
     setIsLoading(true);
@@ -51,7 +62,7 @@ function Products() {
       const params = {
         page: pageNum,
         limit: itemsPerPage,
-        search: searchText || undefined,
+        search: searchQuery.trim() || undefined, // Use debounced search query
         category: activeCat !== 'All' ? activeCat : undefined,
         minPrice: priceMin || undefined,
         maxPrice: priceMax || undefined,
@@ -233,8 +244,9 @@ function Products() {
 
   const handleSearch = (e) => {
     e.preventDefault();
+    // Trigger search immediately on form submit
+    setSearchQuery(searchText.trim());
     setPageNum(1);
-    loadItems();
   };
 
   const applyFilters = () => {
