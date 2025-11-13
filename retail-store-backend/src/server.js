@@ -42,12 +42,14 @@ app.use(helmet({
 const corsOrigins = process.env.CORS_ORIGIN 
   ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
   : process.env.NODE_ENV === 'production' 
-    ? [] 
+    ? ['https://irvaretail.it.com'] 
     : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
 
 app.use(cors({
   origin: corsOrigins.length > 0 ? corsOrigins : true, // Allow all origins if CORS_ORIGIN not set
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // Rate limiting - Very lenient for development
