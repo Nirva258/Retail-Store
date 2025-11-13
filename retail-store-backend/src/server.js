@@ -31,6 +31,11 @@ const corsOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
   : ['https://irvaretail.it.com', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
 
+// Always include the production frontend URL
+if (!corsOrigins.includes('https://irvaretail.it.com')) {
+  corsOrigins.push('https://irvaretail.it.com');
+}
+
 console.log('🌐 CORS Origins:', corsOrigins);
 console.log('🌍 NODE_ENV:', process.env.NODE_ENV);
 
@@ -118,20 +123,6 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use((req, res, next) => {
   req.prisma = prisma;
   next();
-});
-
-// Explicit OPTIONS handler for all API routes (CORS preflight)
-app.options('*', (req, res) => {
-  const origin = req.headers.origin;
-  if (origin && corsOrigins.includes(origin)) {
-    res.header('Access-Control-Allow-Origin', origin);
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-    res.header('Access-Control-Allow-Credentials', 'true');
-    res.sendStatus(204);
-  } else {
-    res.sendStatus(403);
-  }
 });
 
 // Health check endpoint
