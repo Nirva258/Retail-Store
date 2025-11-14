@@ -36,8 +36,8 @@ if (!corsOrigins.includes('https://irvaretail.it.com')) {
   corsOrigins.push('https://irvaretail.it.com');
 }
 
-console.log('🌐 CORS Origins:', corsOrigins);
-console.log('🌍 NODE_ENV:', process.env.NODE_ENV);
+console.log('CORS Origins:', corsOrigins);
+console.log('NODE_ENV:', process.env.NODE_ENV);
 
 app.use(cors({
   origin: function (origin, callback) {
@@ -50,7 +50,7 @@ app.use(cors({
     if (corsOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      console.log('❌ CORS blocked origin:', origin);
+      console.log('CORS blocked origin:', origin);
       callback(new Error('Not allowed by CORS'));
     }
   },
@@ -154,8 +154,8 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ Server running on port ${PORT}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 
 // Graceful shutdown

@@ -232,7 +232,7 @@ function Navbar() {
                         backgroundColor: currentPath.pathname === '/store-manager' ? '#fef3c7' : 'transparent'
                       }}
                     >
-                      📊 Store Manager
+                      Store Manager
                     </Link>
                   )}
                   <button

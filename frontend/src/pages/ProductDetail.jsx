@@ -17,20 +17,22 @@ function ProductDetail() {
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [reviewLoading, setReviewLoading] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [recommendations, setRecommendations] = useState([]);
 
   const { addToCart } = useCart();
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
-    console.log('🟢 ProductDetail Component Mounted! Product ID:', id);
-    console.log('🟢 Auth Status:', isAuthenticated);
+    console.log('ProductDetail Component Mounted! Product ID:', id);
+    console.log('Auth Status:', isAuthenticated);
     fetchProduct();
     fetchReviews();
+    fetchRecommendations();
   }, [id]);
 
   useEffect(() => {
-    console.log('🟡 Product Updated:', product);
-    console.log('🟡 Selected Variant:', selectedVariant);
+    console.log('Product Updated:', product);
+    console.log('Selected Variant:', selectedVariant);
   }, [product, selectedVariant]);
 
   const fetchProduct = async () => {
@@ -64,49 +66,58 @@ function ProductDetail() {
     }
   };
 
+  const fetchRecommendations = async () => {
+    try {
+      const response = await productAPI.getRecommendations(id, 4);
+      setRecommendations(response.data.recommendations);
+    } catch (error) {
+      console.error('Error fetching recommendations:', error);
+    }
+  };
+
   const handleAddToCart = async () => {
-    console.log('🛒 Add to Cart clicked!'); // Debug
-    console.log('📝 isAuthenticated:', isAuthenticated);
-    console.log('📦 selectedVariant:', selectedVariant);
-    console.log('🔢 quantity:', quantity);
+    console.log('Add to Cart clicked!'); // Debug
+    console.log('isAuthenticated:', isAuthenticated);
+    console.log('selectedVariant:', selectedVariant);
+    console.log('quantity:', quantity);
     
     if (!isAuthenticated) {
-      console.log('❌ Not authenticated, redirecting...');
+      console.log('Not authenticated, redirecting...');
       alert('Please login to add items to cart');
       navigate('/login');
       return;
     }
 
     if (!selectedVariant) {
-      console.log('❌ No variant selected');
+      console.log('No variant selected');
       alert('Please select a size');
       return;
     }
 
     if (selectedVariant.stock <= 0) {
-      console.log('❌ Out of stock');
+      console.log('Out of stock');
       alert('This size is currently out of stock');
       return;
     }
 
-    console.log('✅ Adding to cart - Variant ID:', selectedVariant.id, 'Quantity:', quantity);
+    console.log('Adding to cart - Variant ID:', selectedVariant.id, 'Quantity:', quantity);
     
     setAddingToCart(true);
     try {
       const result = await addToCart(selectedVariant.id, quantity);
-      console.log('📨 Add to cart result:', result);
+      console.log('Add to cart result:', result);
       
       if (result.success) {
-        alert('✅ Product added to cart!');
+        alert('Product added to cart!');
         setQuantity(1); // Reset quantity
-        console.log('✅ Item added successfully!');
+        console.log('Item added successfully!');
       } else {
         alert(result.error || 'Failed to add item to cart');
-        console.error('❌ Failed to add:', result.error);
+        console.error('Failed to add:', result.error);
       }
     } catch (error) {
-      console.error('💥 Error in handleAddToCart:', error);
-      alert('❌ An error occurred. Please check console for details.');
+      console.error('Error in handleAddToCart:', error);
+      alert('An error occurred. Please check console for details.');
     } finally {
       setAddingToCart(false);
     }
@@ -204,12 +215,12 @@ function ProductDetail() {
           <ol className="breadcrumb-list">
             <li>
               <button onClick={() => navigate('/')} className="breadcrumb-link" aria-label="Go to home page">
-                🏠 Home
+                Home
               </button>
             </li>
             <li>
               <button onClick={() => navigate('/products')} className="breadcrumb-link" aria-label="Go to products page">
-                🛍️ Products
+                Products
               </button>
             </li>
             <li className="breadcrumb-current" title={product.name}>{product.name}</li>
@@ -343,9 +354,9 @@ function ProductDetail() {
             <div className="product-actions">
               <button
                 onClick={(e) => {
-                  console.log('🔴 BUTTON CLICKED! Event:', e);
-                  console.log('🔴 selectedVariant:', selectedVariant);
-                  console.log('🔴 addingToCart:', addingToCart);
+                  console.log('BUTTON CLICKED! Event:', e);
+                  console.log('selectedVariant:', selectedVariant);
+                  console.log('addingToCart:', addingToCart);
                   handleAddToCart();
                 }}
                 disabled={!selectedVariant || selectedVariant.stock === 0 || addingToCart}
@@ -459,6 +470,30 @@ function ProductDetail() {
             ))
           )}
         </div>
+
+        {/* Recommendations Section */}
+        {recommendations.length > 0 && (
+          <div className="recommendations-section">
+            <h2 className="recommendations-title">You May Also Like</h2>
+            <div className="recommendations-grid">
+              {recommendations.map((recProduct) => (
+                <div key={recProduct.id} className="recommendation-card" onClick={() => navigate(`/products/${recProduct.id}`)}>
+                  <img src={recProduct.image_url || 'https://via.placeholder.com/200'} alt={recProduct.name} />
+                  <div className="recommendation-info">
+                    <h3>{recProduct.name}</h3>
+                    <p className="recommendation-price">${recProduct.price?.toFixed(2)}</p>
+                    {recProduct.averageRating > 0 && (
+                      <div className="recommendation-rating">
+                        <span>Rating: {recProduct.averageRating.toFixed(1)}</span>
+                        <span className="review-count">({recProduct.reviewCount} reviews)</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

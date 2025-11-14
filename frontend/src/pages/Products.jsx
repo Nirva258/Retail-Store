@@ -78,7 +78,7 @@ function Products() {
         totalStock: product.variants?.reduce((sum, variant) => sum + (variant.stock || 0), 0) || 0
       }));
       
-      console.log('📦 Products loaded with stock:', productsWithStock);
+      console.log('Products loaded with stock:', productsWithStock);
       
       setItemList(productsWithStock);
       setPageInfo(response.data.pagination);
@@ -201,11 +201,11 @@ function Products() {
   };
 
   const addItemToCart = async (product) => {
-    console.log('🛒 ADD TO CART CLICKED on Products page!');
-    console.log('🔍 Product:', product);
-    console.log('🔍 Total Stock:', product.totalStock);
-    console.log('🔍 Variants:', product.variants);
-    console.log('🔍 Authenticated:', isAuthenticated);
+    console.log('ADD TO CART CLICKED on Products page!');
+    console.log('Product:', product);
+    console.log('Total Stock:', product.totalStock);
+    console.log('Variants:', product.variants);
+    console.log('Authenticated:', isAuthenticated);
     
     if (!isAuthenticated) {
       alert('Please login to add items to cart');
@@ -218,26 +218,26 @@ function Products() {
       // Find first variant with stock
       const availableVariant = product.variants.find(v => v.stock > 0);
       
-      console.log('✅ Found available variant:', availableVariant);
+      console.log('Found available variant:', availableVariant);
       
       if (!availableVariant) {
-        console.log('❌ No available variant found');
+        console.log('No available variant found');
         alert('This product is currently out of stock');
         return;
       }
 
-      console.log('🚀 Calling addToCart with variant ID:', availableVariant.id);
+      console.log('Calling addToCart with variant ID:', availableVariant.id);
       const result = await addToCart(availableVariant.id, 1);
-      console.log('📨 Result:', result);
+      console.log('Result:', result);
       
       if (result.success) {
         announceToScreenReader('Item added to cart');
-        alert('✅ Product added to cart!');
+        alert('Product added to cart!');
       } else {
         alert(result.error || 'Failed to add item to cart');
       }
     } else {
-      console.log('❌ No variants available');
+      console.log('No variants available');
       alert('This product is not available. Please try another product.');
     }
   };
@@ -461,16 +461,16 @@ function Products() {
                     
                     <button
                       onClick={(e) => {
-                        console.log('🔴 BUTTON CLICKED!', product.name);
-                        console.log('🔴 Total Stock:', product.totalStock);
-                        console.log('🔴 Button Disabled:', product.totalStock === 0);
+                        console.log('BUTTON CLICKED!', product.name);
+                        console.log('Total Stock:', product.totalStock);
+                        console.log('Button Disabled:', product.totalStock === 0);
                         e.preventDefault();
                         e.stopPropagation();
                         if (product.totalStock > 0) {
-                          console.log('✅ Stock available, calling addItemToCart');
+                          console.log('Stock available, calling addItemToCart');
                           addItemToCart(product);
                         } else {
-                          console.log('❌ No stock available');
+                          console.log('No stock available');
                           alert('This product is out of stock');
                         }
                       }}

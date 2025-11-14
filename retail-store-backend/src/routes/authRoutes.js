@@ -199,7 +199,7 @@ router.post("/reset-password", authRateLimit, async (req, res) => {
       data: { used: true }
     });
 
-    console.log(`✅ Password reset successful for user: ${resetToken.user.email}`);
+    console.log(`Password reset successful for user: ${resetToken.user.email}`);
 
     res.json({ message: "Password reset successful. You can now login with your new password." });
   } catch (err) {
@@ -214,7 +214,7 @@ router.post("/verify-email", async (req, res) => {
   
   try {
     // In a real application, validate the token and update user
-    console.log(`✅ [SIMULATED] Email verified with token: ${token}`);
+    console.log(`[SIMULATED] Email verified with token: ${token}`);
     
     res.json({ message: "Email verified successfully!" });
   } catch (err) {

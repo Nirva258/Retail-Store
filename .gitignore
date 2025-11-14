@@ -70,6 +70,8 @@ test-*.js
 prisma/migrations/*.sql.bak
 prisma/dev.db
 prisma/dev.db-journal
+prisma/src/generated/
+**/prisma/src/generated/
 
 # Old documentation (milestone files)
 MILESTONE-*.md
@@ -96,6 +98,7 @@ pnpm-lock.yaml
 .nuxt/
 .vercel
 .netlify/
+
 
 
 

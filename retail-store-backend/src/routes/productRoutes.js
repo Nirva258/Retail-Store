@@ -139,6 +139,60 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+// Get product recommendations based on category and ratings
+router.get("/recommendations/:productId", async (req, res) => {
+  try {
+    const productId = parseInt(req.params.productId);
+    const limit = parseInt(req.query.limit) || 4;
+    
+    // Get the current product
+    const currentProduct = await req.prisma.product.findUnique({
+      where: { id: productId },
+      include: { reviews: { select: { rating: true } } }
+    });
+    
+    if (!currentProduct) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+    
+    // Get recommended products: same category, high ratings, exclude current product
+    const recommendations = await req.prisma.product.findMany({
+      where: {
+        category: currentProduct.category,
+        id: { not: productId }
+      },
+      take: limit,
+      include: {
+        variants: true,
+        reviews: {
+          select: { rating: true }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' } // Most recent first
+      ]
+    });
+    
+    // Calculate average ratings and sort by rating
+    const productsWithRating = recommendations.map(product => {
+      const avgRating = product.reviews.length > 0 
+        ? product.reviews.reduce((sum, review) => sum + review.rating, 0) / product.reviews.length
+        : 0;
+      
+      return {
+        ...product,
+        averageRating: Math.round(avgRating * 10) / 10,
+        reviewCount: product.reviews.length
+      };
+    }).sort((a, b) => b.averageRating - a.averageRating); // Sort by rating descending
+    
+    res.json({ recommendations: productsWithRating });
+  } catch (error) {
+    console.error("Error fetching recommendations:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // Get product categories
 router.get("/categories/list", async (req, res) => {
   try {

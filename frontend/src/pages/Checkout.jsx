@@ -17,14 +17,14 @@ function Checkout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log('🛒 Checkout mounted');
+    console.log('Checkout mounted');
     console.log('Cart items:', cartItems);
     console.log('Cart total:', cartTotal);
     console.log('User:', user);
     
     // Only redirect if cart is definitely empty (not just loading)
     if (cartItems !== null && cartItems !== undefined && cartItems.length === 0) {
-      console.log('⚠️ Cart is empty, redirecting to cart page...');
+      console.log('Cart is empty, redirecting to cart page...');
       setTimeout(() => navigate('/cart'), 1000); // Small delay to show message
     }
   }, [cartItems, cartTotal, user, navigate]);
@@ -153,9 +153,9 @@ function Checkout() {
                   onChange={handleInputChange}
                   className={`input ${errors.payment_method ? 'error' : ''}`}
                 >
-                  <option value="credit_card">💳 Credit Card</option>
-                  <option value="debit_card">💳 Debit Card</option>
-                  <option value="paypal">📱 PayPal</option>
+                  <option value="credit_card">Credit Card</option>
+                  <option value="debit_card">Debit Card</option>
+                  <option value="paypal">PayPal</option>
                 </select>
                 {errors.payment_method && (
                   <p className="error-msg">{errors.payment_method}</p>

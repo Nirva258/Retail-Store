@@ -85,7 +85,7 @@ function AdminDashboard() {
 
   const fetchOverviewStats = async () => {
     try {
-      console.log('📊 Fetching overview stats...');
+      console.log('Fetching overview stats...');
       
       const [productsRes, ordersRes, reviewsRes] = await Promise.all([
         productAPI.getProducts({ limit: 1 }),
@@ -93,9 +93,9 @@ function AdminDashboard() {
         reviewAPI.getAllReviews({ limit: 1 })
       ]);
 
-      console.log('📦 Products Response:', productsRes.data);
-      console.log('🛒 Orders Response:', ordersRes.data);
-      console.log('⭐ Reviews Response:', reviewsRes.data);
+      console.log('Products Response:', productsRes.data);
+      console.log('Orders Response:', ordersRes.data);
+      console.log('Reviews Response:', reviewsRes.data);
 
       const allOrders = ordersRes.data.orders || [];
       const today = new Date().toDateString();
@@ -119,7 +119,7 @@ function AdminDashboard() {
         lowStockProducts: 0 // Will be calculated when fetching products
       };
 
-      console.log('✅ Calculated Stats:', calculatedStats);
+      console.log('Calculated Stats:', calculatedStats);
       setStats(calculatedStats);
 
       setOrderStats({
@@ -130,7 +130,7 @@ function AdminDashboard() {
         cancelled: orderStatusCount.cancelled || 0
       });
     } catch (error) {
-      console.error('❌ Error fetching overview stats:', error);
+      console.error('Error fetching overview stats:', error);
       console.error('Error details:', error.response?.data || error.message);
       alert('Failed to load dashboard data. Please check if you are logged in as admin.');
     }
@@ -138,11 +138,11 @@ function AdminDashboard() {
 
   const fetchSalesAnalytics = async (days = salesPeriod) => {
     try {
-      console.log('📈 Fetching sales analytics...');
+      console.log('Fetching sales analytics...');
       const response = await orderAPI.getAllOrders({ limit: 1000 });
       const orders = response.data.orders || [];
       
-      console.log('📊 Analytics Orders:', orders.length, 'orders found');
+      console.log('Analytics Orders:', orders.length, 'orders found');
 
       // Calculate daily sales (last N days based on selection)
       const lastNDays = Array.from({ length: days }, (_, i) => {
@@ -235,12 +235,12 @@ function AdminDashboard() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      console.log('🛒 Fetching orders for table...');
+      console.log('Fetching orders for table...');
       const response = await orderAPI.getAllOrders({ limit: 100 });
-      console.log('🛒 Orders for table:', response.data);
+      console.log('Orders for table:', response.data);
       setOrders(response.data.orders || []);
     } catch (error) {
-      console.error('❌ Error fetching orders:', error);
+      console.error('Error fetching orders:', error);
       console.error('Error details:', error.response?.data || error.message);
       setOrders([]);
     } finally {
@@ -251,14 +251,14 @@ function AdminDashboard() {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      console.log('👥 Fetching customers...');
+      console.log('Fetching customers...');
       const response = await userAPI.getAllUsers({ limit: 1000 });
       
-      console.log('👥 Users Response:', response.data);
+      console.log('Users Response:', response.data);
       const users = response.data.users || [];
       const customerUsers = users.filter(u => u.role !== 'admin');
       
-      console.log('✅ Found', customerUsers.length, 'customers');
+      console.log('Found', customerUsers.length, 'customers');
       
       setCustomers(customerUsers);
       setCustomerStats({
@@ -272,7 +272,7 @@ function AdminDashboard() {
         activeCustomers: customerUsers.length // Can be refined with order history
       });
     } catch (error) {
-      console.error('❌ Error fetching customers:', error);
+      console.error('Error fetching customers:', error);
       console.error('Error details:', error.response?.data || error.message);
       setCustomers([]);
     } finally {
@@ -355,7 +355,7 @@ function AdminDashboard() {
       fetchOverviewStats();
       // Show success message
       const order = orders.find(o => o.id === orderId);
-      console.log(`✅ Order #${orderId} status updated to ${status}`);
+      console.log(`Order #${orderId} status updated to ${status}`);
     } catch (error) {
       console.error('Error updating order status:', error);
       alert(`Failed to update order status: ${error.response?.data?.error || error.message}`);
@@ -369,7 +369,7 @@ function AdminDashboard() {
       <div className="dashboard-container">
         {/* Header */}
         <div className="dashboard-header">
-          <h1 className="dashboard-title">📊 Store Manager Dashboard</h1>
+          <h1 className="dashboard-title">Store Manager Dashboard</h1>
           <p className="dashboard-subtitle">Complete control of your retail business</p>
         </div>
 
@@ -377,12 +377,12 @@ function AdminDashboard() {
         <div className="dashboard-tabs">
           <nav className="tabs-nav">
             {[
-              { id: 'overview', name: '📈 Overview' },
-              { id: 'analytics', name: '📊 Analytics' },
-              { id: 'products', name: '📦 Products' },
-              { id: 'orders', name: '🛒 Orders' },
-              { id: 'customers', name: '👥 Customers' },
-              { id: 'reviews', name: '⭐ Reviews' }
+              { id: 'overview', name: 'Overview' },
+              { id: 'analytics', name: 'Analytics' },
+              { id: 'products', name: 'Products' },
+              { id: 'orders', name: 'Orders' },
+              { id: 'customers', name: 'Customers' },
+              { id: 'reviews', name: 'Reviews' }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -461,7 +461,7 @@ function AdminDashboard() {
                   <p>{stats.todayOrders}</p>
                 </div>
                 <div className="secondary-icon blue">
-                  <span>📅</span>
+                  <span>Date</span>
                 </div>
               </div>
 
@@ -471,7 +471,7 @@ function AdminDashboard() {
                   <p className="orange">{stats.pendingOrders}</p>
                 </div>
                 <div className="secondary-icon orange">
-                  <span>⏳</span>
+                  <span>Pending</span>
                 </div>
               </div>
 
@@ -481,14 +481,14 @@ function AdminDashboard() {
                   <p className="red">{stats.lowStockProducts}</p>
                 </div>
                 <div className="secondary-icon red">
-                  <span>⚠️</span>
+                  <span>Warning</span>
                 </div>
               </div>
             </div>
 
             {/* Order Status Distribution */}
             <div className="bg-white rounded-xl shadow-md p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">📊 Order Status Distribution</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Status Distribution</h3>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {Object.entries(orderStats).map(([status, count]) => (
                   <div key={status} className="text-center p-4 bg-gray-50 rounded-lg">
@@ -503,7 +503,7 @@ function AdminDashboard() {
             {lowStockItems.length > 0 && (
               <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-6">
                 <div className="flex items-start">
-                  <span className="text-2xl mr-3">⚠️</span>
+                  <span className="text-2xl mr-3">Warning</span>
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold text-red-900 mb-2">Low Stock Alert!</h3>
                     <p className="text-red-700 mb-3">{lowStockItems.length} products are running low on stock.</p>
@@ -532,7 +532,7 @@ function AdminDashboard() {
             <div className="analytics-card sales-chart-card">
               <div className="analytics-card-header">
                 <div>
-                  <h3 className="analytics-title">📈 Sales Performance</h3>
+                  <h3 className="analytics-title">Sales Performance</h3>
                   <div className="period-selector">
                     <button
                       className={`period-btn ${salesPeriod === 7 ? 'active' : ''}`}
@@ -563,7 +563,7 @@ function AdminDashboard() {
                     </button>
                   </div>
                 </div>
-                <div className="analytics-icon sales-icon">📊</div>
+                <div className="analytics-icon sales-icon">Chart</div>
               </div>
               <div className="analytics-content">
                 {salesData.daily.length > 0 ? (
@@ -660,8 +660,8 @@ function AdminDashboard() {
             {/* Top Products */}
             <div className="analytics-card top-products-card">
               <div className="analytics-card-header">
-                <h3 className="analytics-title">🏆 Top Selling Products</h3>
-                <div className="analytics-icon products-icon">⭐</div>
+                <h3 className="analytics-title">Top Selling Products</h3>
+                <div className="analytics-icon products-icon">Star</div>
               </div>
               <div className="analytics-content">
                 {topProducts.length > 0 ? (
@@ -690,8 +690,8 @@ function AdminDashboard() {
             {/* Revenue by Category */}
             <div className="analytics-card category-revenue-card">
               <div className="analytics-card-header">
-                <h3 className="analytics-title">📊 Revenue by Category</h3>
-                <div className="analytics-icon category-icon">💼</div>
+                <h3 className="analytics-title">Revenue by Category</h3>
+                <div className="analytics-icon category-icon">Category</div>
               </div>
               <div className="analytics-content">
                 {revenueByCategory.length > 0 ? (
@@ -730,8 +730,8 @@ function AdminDashboard() {
             {/* Add Product Form */}
             <div className="analytics-card product-form-card">
               <div className="analytics-card-header">
-                <h2 className="analytics-title">➕ Add New Product</h2>
-                <div className="analytics-icon product-form-icon">📝</div>
+                <h2 className="analytics-title">Add New Product</h2>
+                <div className="analytics-icon product-form-icon">Form</div>
               </div>
               <form onSubmit={handleProductSubmit} className="product-form">
                 <div className="form-grid">
@@ -828,7 +828,7 @@ function AdminDashboard() {
                       disabled={loading}
                       className="submit-product-btn"
                     >
-                      {loading ? 'Adding Product...' : '✅ Add Product'}
+                      {loading ? 'Adding Product...' : 'Add Product'}
                     </button>
                   </div>
                 </div>
@@ -838,8 +838,8 @@ function AdminDashboard() {
             {/* Products List */}
             <div className="analytics-card products-list-card">
               <div className="analytics-card-header">
-                <h2 className="analytics-title">📦 All Products ({products.length})</h2>
-                <div className="analytics-icon products-list-icon">📊</div>
+                <h2 className="analytics-title">All Products ({products.length})</h2>
+                <div className="analytics-icon products-list-icon">Chart</div>
               </div>
               <div className="products-table-wrapper">
                 <div className="products-grid">
@@ -858,7 +858,7 @@ function AdminDashboard() {
                               onClick={() => handleDeleteProduct(product.id)}
                               className="delete-product-btn"
                             >
-                              🗑️ Delete
+                              Delete
                             </button>
                           </div>
                         </div>
@@ -901,8 +901,8 @@ function AdminDashboard() {
           <div className="orders-tab-container">
             <div className="analytics-card orders-list-card">
               <div className="analytics-card-header">
-                <h2 className="analytics-title">🛒 Orders Management ({orders.length})</h2>
-                <div className="analytics-icon orders-icon">📦</div>
+                <h2 className="analytics-title">Orders Management ({orders.length})</h2>
+                <div className="analytics-icon orders-icon">Orders</div>
               </div>
               <div className="orders-grid-wrapper">
                 {orders.length > 0 ? (
@@ -922,7 +922,7 @@ function AdminDashboard() {
                         <div className="order-card-body">
                           <div className="order-info-row">
                             <div className="order-info-item">
-                              <span className="info-icon">👤</span>
+                              <span className="info-icon">User</span>
                               <div className="info-content">
                                 <span className="info-label">Customer</span>
                                 <span className="info-value">{order.user?.name || 'N/A'}</span>
@@ -939,7 +939,7 @@ function AdminDashboard() {
                               </div>
                             </div>
                             <div className="order-detail-item">
-                              <span className="detail-icon">📦</span>
+                              <span className="detail-icon">Order</span>
                               <div className="detail-content">
                                 <span className="detail-label">Items</span>
                                 <span className="detail-value">{order.order_items?.length || 0}</span>
@@ -948,7 +948,7 @@ function AdminDashboard() {
                           </div>
                           
                           <div className="order-date-section">
-                            <span className="date-icon">📅</span>
+                            <span className="date-icon">Date</span>
                             <span className="order-date">{new Date(order.created_at).toLocaleDateString('en-US', { 
                               year: 'numeric', 
                               month: 'short', 
@@ -980,11 +980,11 @@ function AdminDashboard() {
                               }}
                               className="order-status-select"
                             >
-                              <option value="pending">⏳ Pending</option>
-                              <option value="processing">⚙️ Processing</option>
-                              <option value="shipped">🚚 Shipped</option>
-                              <option value="delivered">✅ Delivered</option>
-                              <option value="cancelled">❌ Cancelled</option>
+                              <option value="pending">Pending</option>
+                              <option value="processing">Processing</option>
+                              <option value="shipped">Shipped</option>
+                              <option value="delivered">Delivered</option>
+                              <option value="cancelled">Cancelled</option>
                             </select>
                           </div>
                         </div>
@@ -1010,7 +1010,7 @@ function AdminDashboard() {
                     <span className="stat-label">Total Customers</span>
                     <span className="stat-value">{customerStats.totalCustomers}</span>
                   </div>
-                  <div className="stat-icon">👥</div>
+                  <div className="stat-icon">Users</div>
                 </div>
               </div>
 
@@ -1020,7 +1020,7 @@ function AdminDashboard() {
                     <span className="stat-label">New This Month</span>
                     <span className="stat-value stat-value-green">{customerStats.newThisMonth}</span>
                   </div>
-                  <div className="stat-icon">📈</div>
+                  <div className="stat-icon">Growth</div>
                 </div>
               </div>
 
@@ -1030,7 +1030,7 @@ function AdminDashboard() {
                     <span className="stat-label">Active Customers</span>
                     <span className="stat-value stat-value-blue">{customerStats.activeCustomers}</span>
                   </div>
-                  <div className="stat-icon">✅</div>
+                  <div className="stat-icon">Success</div>
                 </div>
               </div>
             </div>
@@ -1038,8 +1038,8 @@ function AdminDashboard() {
             {/* Customer List */}
             <div className="analytics-card customers-list-card">
               <div className="analytics-card-header">
-                <h2 className="analytics-title">👥 Customer Directory ({customers.length})</h2>
-                <div className="analytics-icon customers-icon">👤</div>
+                <h2 className="analytics-title">Customer Directory ({customers.length})</h2>
+                <div className="analytics-icon customers-icon">User</div>
               </div>
               <div className="customers-grid-wrapper">
                 {customers.length > 0 ? (
@@ -1051,7 +1051,7 @@ function AdminDashboard() {
                             {customer.name.charAt(0).toUpperCase()}
                           </div>
                           <div className={`customer-role-badge role-${customer.role}`}>
-                            {customer.role === 'admin' ? '👑 Admin' : '👤 Customer'}
+                            {customer.role === 'admin' ? 'Admin' : 'Customer'}
                           </div>
                         </div>
                         <div className="customer-card-body">
@@ -1066,7 +1066,7 @@ function AdminDashboard() {
                               <span className="detail-text">ID: #{customer.id}</span>
                             </div>
                             <div className="customer-detail-item">
-                              <span className="detail-icon">📅</span>
+                              <span className="detail-icon">Date</span>
                               <span className="detail-text">
                                 Joined {new Date(customer.created_at).toLocaleDateString('en-US', { 
                                   year: 'numeric', 
@@ -1092,7 +1092,7 @@ function AdminDashboard() {
         {activeTab === 'reviews' && (
           <div className="bg-white rounded-xl shadow-md">
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-900">⭐ Customer Reviews ({reviews.length})</h2>
+              <h2 className="text-xl font-semibold text-gray-900">Customer Reviews ({reviews.length})</h2>
             </div>
             <div className="divide-y divide-gray-200">
               {reviews.map((review) => (
@@ -1114,14 +1114,14 @@ function AdminDashboard() {
                         <p className="text-gray-700 mb-2 bg-gray-50 p-3 rounded-lg">{review.comment}</p>
                       )}
                       <p className="text-sm text-gray-500">
-                        📅 {new Date(review.created_at).toLocaleDateString()}
+                        Date: {new Date(review.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     <button
                       onClick={() => handleDeleteReview(review.id)}
                       className="ml-4 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium"
                     >
-                      🗑️ Delete
+                      Delete
                     </button>
                   </div>
                 </div>

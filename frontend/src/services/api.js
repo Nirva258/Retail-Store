@@ -54,6 +54,7 @@ export const userAPI = {
 export const productAPI = {
   getProducts: (params) => api.get('/api/products', { params }),
   getProduct: (id) => api.get(`/api/products/${id}`),
+  getRecommendations: (productId, limit) => api.get(`/api/products/recommendations/${productId}`, { params: { limit } }),
   getCategories: () => api.get('/api/products/categories/list'),
   createProduct: (data) => api.post('/api/products', data),
   updateProduct: (id, data) => api.put(`/api/products/${id}`, data),
