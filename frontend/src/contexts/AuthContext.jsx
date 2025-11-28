@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI, userAPI } from '../services/api';
+import { isTokenExpired } from '../utils/jwt';
 
 const AuthContext = createContext();
 
@@ -16,24 +17,52 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(localStorage.getItem('token'));
 
-  // Check if user is logged in on app start
+  const logout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+  };
+
+  // check if user is logged in when app starts
   useEffect(() => {
     const checkAuth = async () => {
       if (token) {
+        if (isTokenExpired(token)) {
+          console.log('Token expired on app start');
+          logout();
+          setLoading(false);
+          return;
+        }
+
         try {
           const response = await userAPI.getProfile();
           setUser(response.data);
           console.log('User profile loaded:', response.data);
         } catch (error) {
           console.error('Auth check failed:', error);
-          localStorage.removeItem('token');
-          setToken(null);
+          logout();
         }
       }
       setLoading(false);
     };
 
     checkAuth();
+  }, [token]);
+
+  // check token expiry every minute
+  useEffect(() => {
+    if (!token) return;
+
+    const checkTokenExpiration = () => {
+      if (isTokenExpired(token)) {
+        console.log('Token expired, logging out');
+        logout();
+      }
+    };
+
+    const interval = setInterval(checkTokenExpiration, 60000);
+
+    return () => clearInterval(interval);
   }, [token]);
 
   const login = async (email, password) => {
@@ -66,12 +95,6 @@ export const AuthProvider = ({ children }) => {
         error: error.response?.data?.error || 'Registration failed' 
       };
     }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setUser(null);
   };
 
   const updateProfile = async (profileData) => {

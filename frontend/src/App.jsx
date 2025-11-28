@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import SessionTimeoutWarning from './components/SessionTimeoutWarning';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -23,6 +24,7 @@ function App() {
       <CartProvider>
         <Router>
           <div className="app">
+            <SessionTimeoutWarning />
             <Navbar />
             <main className="main-content">
               <Routes>
