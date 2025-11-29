@@ -2,7 +2,7 @@
 
 A full-stack e-commerce platform for a retail clothing store built with React, Node.js, Express.js, and PostgreSQL.
 
-## 🚀 Features
+## Features
 
 ### Customer Features
 - **User Authentication**: Secure registration and login with JWT
@@ -102,7 +102,7 @@ A full-stack e-commerce platform for a retail clothing store built with React, N
 - **Jest** - Testing framework
 - **Supertest** - API testing
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 retail-store/
@@ -267,7 +267,7 @@ The application uses JWT-based authentication with the following features:
 - `PUT /api/reviews/:id` - Update review
 - `DELETE /api/reviews/:id` - Delete review
 
-## 🧪 Testing
+## Testing
 
 ### Backend Testing
 ```bash
@@ -281,7 +281,7 @@ cd frontend
 npm test
 ```
 
-## 🚀 Deployment
+## Deployment
 
 ### Backend Deployment (Render)
 1. Connect your GitHub repository to Render
@@ -293,7 +293,7 @@ npm test
 2. Set environment variables in Vercel dashboard
 3. Deploy with automatic builds on git push
 
-## 🔒 Security Features
+##  Security Features
 
 - **Helmet**: Security headers for XSS protection
 - **Rate Limiting**: DDoS protection with request limits
@@ -302,7 +302,7 @@ npm test
 - **Password Hashing**: bcrypt with salt rounds
 - **JWT Security**: Secure token-based authentication
 
-## ♿ Accessibility Features
+## Accessibility Features
 
 - **ARIA Labels**: Screen reader support
 - **Keyboard Navigation**: Full keyboard accessibility
@@ -311,14 +311,14 @@ npm test
 - **Focus Management**: Visible focus indicators
 - **Alt Text**: Descriptive image alternatives
 
-## 📱 Responsive Design
+## Responsive Design
 
 The application is fully responsive and optimized for:
 - **Desktop**: Full-featured experience
 - **Tablet**: Touch-optimized interface
 - **Mobile**: Mobile-first design approach
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -326,7 +326,7 @@ The application is fully responsive and optimized for:
 4. Add tests for new features
 5. Submit a pull request
 
-## 📚 Documentation
+##  Documentation
 
 For detailed documentation, please refer to:
 - **[PROJECT-DOCUMENTATION.md](PROJECT-DOCUMENTATION.md)** - Complete technical documentation
@@ -335,7 +335,7 @@ For detailed documentation, please refer to:
 - **[HOW-TO-TEST.md](HOW-TO-TEST.md)** - Testing procedures and guide
 - **[COMPLETION-SUMMARY.md](COMPLETION-SUMMARY.md)** - Project completion summary
 
-## 🎯 Project Status
+## Project Status
 
 ✅ **All Features Complete**
 ✅ **All Documentation Complete**
@@ -344,11 +344,11 @@ For detailed documentation, please refer to:
 ✅ **Accessibility Compliant (WCAG 2.1 AA)**
 ✅ **Ready for Submission**
 
-## 📄 License
+##  License
 
 This project is submitted as part of academic coursework at Mohawk College. All rights reserved.
 
-## 👨‍💻 Author
+## Author
 
 **Nirva Patel**
 - Student ID: 000886686
@@ -356,7 +356,7 @@ This project is submitted as part of academic coursework at Mohawk College. All 
 - Program: Software Development (559)
 - Institution: Mohawk College
 
-## 🙏 Acknowledgments
+
 
 - React team for the excellent framework
 - Express.js community for the robust backend framework
