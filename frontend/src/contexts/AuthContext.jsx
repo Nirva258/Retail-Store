@@ -77,6 +77,17 @@ export const AuthProvider = ({ children }) => {
       return { success: true };
     } catch (error) {
       console.error('Login failed:', error);
+      console.error('Error response:', error.response?.data);
+      
+      // Handle validation errors
+      if (error.response?.data?.details) {
+        const validationError = error.response.data.details[0]?.msg || error.response.data.error;
+        return { 
+          success: false, 
+          error: validationError || 'Validation failed'
+        };
+      }
+      
       return { 
         success: false, 
         error: error.response?.data?.error || 'Login failed' 

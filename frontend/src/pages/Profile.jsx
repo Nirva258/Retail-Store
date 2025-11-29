@@ -115,10 +115,6 @@ function Profile() {
     }
   };
 
-  // Debug: Log user data
-  console.log('Profile page - User data:', user);
-  console.log('Profile page - Profile form:', profileForm);
-
   if (!user) {
     return (
       <div className="profile-page">
@@ -138,11 +134,6 @@ function Profile() {
         <div className="profile-page-header">
           <h1 className="profile-page-title">My Profile</h1>
           <p className="profile-page-subtitle">Manage your account settings and preferences</p>
-        </div>
-
-          {/* Debug info */}
-        <div className="debug-info">
-            <strong>Debug:</strong> User: {user?.name || 'Not loaded'} | Email: {user?.email || 'Not loaded'}
         </div>
 
         {/* Tabs Navigation */}
