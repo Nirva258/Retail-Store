@@ -105,12 +105,10 @@ router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, re
     }
 
     // Check if user has already reviewed this product
-    const existingReview = await req.prisma.review.findUnique({
+    const existingReview = await req.prisma.review.findFirst({
       where: {
-        user_id_product_id: {
-          user_id: req.user.id,
-          product_id: parseInt(product_id)
-        }
+        user_id: req.user.id,
+        product_id: parseInt(product_id)
       }
     });
 
@@ -127,7 +125,9 @@ router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, re
             user_id: req.user.id,
             status: { in: ["completed", "delivered"] }
           },
-          product_id: parseInt(product_id)
+          variant: {
+            product_id: parseInt(product_id)
+          }
         }
       });
 
@@ -155,7 +155,18 @@ router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, re
     res.status(201).json(review);
   } catch (error) {
     console.error("Error creating review:", error);
-    res.status(500).json({ error: "Internal server error" });
+    
+    // Handle Prisma unique constraint violation
+    if (error.code === 'P2002') {
+      return res.status(400).json({ error: "You have already reviewed this product" });
+    }
+    
+    // Handle other Prisma errors
+    if (error.code && error.code.startsWith('P')) {
+      return res.status(400).json({ error: error.message || "Database error occurred" });
+    }
+    
+    res.status(500).json({ error: error.message || "Internal server error" });
   }
 });
 
