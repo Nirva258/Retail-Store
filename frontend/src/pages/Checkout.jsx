@@ -70,12 +70,13 @@ function Checkout() {
       // Clear cart after successful order
       await clearCart();
       
-      // Redirect to order confirmation
-      navigate(`/orders/${response.data.order.id}`, {
+      // Redirect to orders page with success message
+      navigate('/orders', {
         state: { 
           order: response.data.order,
           payment: response.data.payment,
-          success: true
+          success: true,
+          message: 'Order placed successfully!'
         }
       });
     } catch (error) {

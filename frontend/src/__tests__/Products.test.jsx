@@ -3,7 +3,7 @@ import { describe, test, expect } from '@jest/globals';
 
 describe('Products Component Logic', () => {
   describe('Search Functionality', () => {
-    test('should debounce search input', () => {
+    test('should debounce search input', (done) => {
       let searchQuery = '';
       let debounceTimer = null;
       
@@ -11,16 +11,17 @@ describe('Products Component Logic', () => {
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
           searchQuery = text;
-        }, 500);
+        }, 100); // Reduced timeout for testing
       };
 
       handleSearch('test');
-      expect(searchQuery).toBe(''); // Should be empty before debounce
+      expect(searchQuery).toBe(''); // Should be empty immediately
       
-      // Simulate debounce completion
+      // Wait for debounce completion
       setTimeout(() => {
         expect(searchQuery).toBe('test');
-      }, 600);
+        done();
+      }, 200);
     });
 
     test('should trim search query', () => {

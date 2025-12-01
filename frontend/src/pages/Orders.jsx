@@ -17,7 +17,10 @@ function Orders() {
   // Check for order success message
   useEffect(() => {
     if (location.state?.success) {
-      alert('Order placed successfully!');
+      const message = location.state?.message || 'Order placed successfully!';
+      alert(message);
+      // Clear the state to prevent showing alert again on refresh
+      window.history.replaceState({}, document.title);
     }
   }, [location.state]);
 
