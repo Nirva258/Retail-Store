@@ -380,6 +380,8 @@
   top: 2rem;
   animation: fadeInRight 0.6s ease-out;
   max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .checkout-summary-title,
@@ -476,10 +478,12 @@
   color: #84cc16;
 }
 
-.order-rows {
+.order-rows,
+.order-items {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  width: 100%;
 }
 
 .order-row {
@@ -490,25 +494,35 @@
   border-radius: 12px;
   background: #f9fafb;
   transition: all 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .order-row:hover {
   background: #f3f4f6;
 }
 
+.order-img,
 .order-row-image {
   width: 60px;
   height: 60px;
+  min-width: 60px;
+  max-width: 60px;
   object-fit: cover;
   border-radius: 8px;
   border: 2px solid #e5e7eb;
+  flex-shrink: 0;
 }
 
+.order-info,
 .order-row-details {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
+.order-name,
 .order-row-name {
   font-size: 0.95rem;
   font-weight: 600;
@@ -519,16 +533,23 @@
   white-space: nowrap;
 }
 
+.order-details,
 .order-row-info {
   font-size: 0.875rem;
   color: #6B7280;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+.order-price,
 .order-row-price {
   font-size: 0.95rem;
   font-weight: 700;
   color: #111827;
   white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .checkout-items-count {
