@@ -1487,7 +1487,7 @@ async function main() {
       description: "Comfortable cotton-blend sweatshirt, perfect for casual wear and lounging",
       price: 39.99,
       category: "Casual",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
+      image_url: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&h=500&fit=crop",
       variants: [
         { size: "S", color: "Gray", stock: 20, price: 39.99 },
         { size: "M", color: "Gray", stock: 25, price: 39.99 },
@@ -1500,7 +1500,7 @@ async function main() {
       description: "Classic white cotton t-shirt, essential wardrobe staple",
       price: 19.99,
       category: "Casual",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp",
+      image_url: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop",
       variants: [
         { size: "S", color: "White", stock: 30, price: 19.99 },
         { size: "M", color: "White", stock: 35, price: 19.99 },
@@ -1513,7 +1513,7 @@ async function main() {
       description: "Timeless blue denim jeans with straight fit, durable and comfortable",
       price: 69.99,
       category: "Casual",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp",
+      image_url: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&h=500&fit=crop",
       variants: [
         { size: "28", color: "Blue", stock: 15, price: 69.99 },
         { size: "30", color: "Blue", stock: 20, price: 69.99 },
@@ -1526,7 +1526,7 @@ async function main() {
       description: "Lightweight sports jacket with breathable fabric, perfect for running and training",
       price: 79.99,
       category: "Outerwear",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp",
+      image_url: "https://img01.aws.kooomo-cloud.com/upload/umbro-italia/images/RAP00689_WHN_01_medium.webp?v=1715696190?v=401",
       variants: [
         { size: "S", color: "Black", stock: 10, price: 79.99 },
         { size: "M", color: "Black", stock: 12, price: 79.99 },
@@ -1539,7 +1539,7 @@ async function main() {
       description: "100% cotton, comfortable fit, perfect for everyday wear",
       price: 19.99,
       category: "Casual",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp",
+      image_url: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=500&fit=crop",
       variants: [
         { size: "S", color: "White", stock: 20, price: 19.99 },
         { size: "M", color: "White", stock: 30, price: 19.99 },
@@ -1551,7 +1551,7 @@ async function main() {
       description: "Classic straight fit denim jeans, durable and stylish",
       price: 79.99,
       category: "Casual",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp",
+      image_url: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&h=500&fit=crop",
       variants: [
         { size: "30", color: "Blue", stock: 15, price: 79.99 },
         { size: "32", color: "Blue", stock: 20, price: 79.99 },
@@ -1563,7 +1563,7 @@ async function main() {
       description: "Warm fleece hoodie with kangaroo pocket, perfect for casual wear",
       price: 59.99,
       category: "Casual",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
+      image_url: "https://www.shutterstock.com/image-photo/template-black-oversized-hoodie-unfolded-600nw-2489688971.jpg",
       variants: [
         { size: "M", color: "Black", stock: 15, price: 59.99 },
         { size: "L", color: "Black", stock: 20, price: 59.99 },
@@ -1575,7 +1575,7 @@ async function main() {
       description: "Light and airy summer dress, perfect for warm weather",
       price: 89.99,
       category: "Dresses",
-      image_url: "https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/1.webp",
+      image_url: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=500&fit=crop",
       variants: [
         { size: "S", color: "Floral", stock: 10, price: 89.99 },
         { size: "M", color: "Floral", stock: 12, price: 89.99 },
@@ -1587,7 +1587,7 @@ async function main() {
       description: "Comfortable running shoes with excellent cushioning",
       price: 129.99,
       category: "Shoes",
-      image_url: "https://cdn.dummyjson.com/product-images/shoes/sneakers/1.webp",
+      image_url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=500&fit=crop",
       variants: [
         { size: "8", color: "White", stock: 15, price: 129.99 },
         { size: "9", color: "White", stock: 20, price: 129.99 },
@@ -1600,7 +1600,7 @@ async function main() {
       description: "Genuine leather jacket, classic style with modern fit",
       price: 199.99,
       category: "Outerwear",
-      image_url: "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp",
+      image_url: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&h=500&fit=crop",
       variants: [
         { size: "M", color: "Brown", stock: 8, price: 199.99 },
         { size: "L", color: "Brown", stock: 10, price: 199.99 },
@@ -1612,7 +1612,7 @@ async function main() {
       description: "Elegant blouse perfect for office or casual occasions",
       price: 49.99,
       category: "Tops",
-      image_url: "https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/1.webp",
+      image_url: "https://imagescdn.simons.ca/images/15258-222238-33-A1_3/flowy-tunic-blouse.jpg?__=8",
       variants: [
         { size: "S", color: "Navy", stock: 12, price: 49.99 },
         { size: "M", color: "Navy", stock: 15, price: 49.99 },
@@ -1624,7 +1624,7 @@ async function main() {
       description: "Comfortable wide leg trousers, perfect for any season",
       price: 69.99,
       category: "Bottoms",
-      image_url: "https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/1.webp",
+      image_url: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&h=500&fit=crop",
       variants: [
         { size: "28", color: "Beige", stock: 10, price: 69.99 },
         { size: "30", color: "Beige", stock: 12, price: 69.99 },
@@ -1636,7 +1636,7 @@ async function main() {
       description: "Genuine leather belt, classic and durable",
       price: 39.99,
       category: "Accessories",
-      image_url: "https://cdn.dummyjson.com/product-images/accessories/leather-belt/1.webp",
+      image_url: "https://i.pinimg.com/originals/39/44/18/39441815722f96351f04e784a1dbe80d.jpg",
       variants: [
         { size: "32", color: "Brown", stock: 15, price: 39.99 },
         { size: "34", color: "Brown", stock: 18, price: 39.99 },
