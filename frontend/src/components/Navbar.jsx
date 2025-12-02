@@ -279,19 +279,19 @@ function Navbar() {
               </svg>
               {/* Cart Badge */}
               {getCartItemCount() > 0 && (
-                <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center" style={{
-                  backgroundColor: '#f59e0b',
-                  color: 'white',
-                  fontSize: '0.75rem',
-                  borderRadius: '50%',
-                  height: '1.25rem',
-                  width: '1.25rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
+              <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center" style={{
+                backgroundColor: '#f59e0b',
+                color: 'white',
+                fontSize: '0.75rem',
+                borderRadius: '50%',
+                height: '1.25rem',
+                width: '1.25rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
                   {getCartItemCount()}
-                </span>
+              </span>
               )}
             </Link>
 

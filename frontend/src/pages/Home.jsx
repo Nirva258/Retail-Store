@@ -26,34 +26,34 @@ function Home() {
 
   const categoryImages = {
     Men: [
-      'https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp',
-      'https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp',
-      'https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp'
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1610384104075-80269279d771?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1594938299272-2f18166198ef?w=400&h=400&fit=crop'
     ],
     Women: [
-      'https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/1.webp',
-      'https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/2.webp',
-      'https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/3.webp'
+      'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop'
     ],
     Kids: [
-      'https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp',
-      'https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp',
-      'https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp'
+      'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1503454537195-1dcabb3ff4c8?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop'
     ],
     Shoes: [
-      'https://cdn.dummyjson.com/product-images/shoes/sneakers/1.webp',
-      'https://cdn.dummyjson.com/product-images/shoes/sneakers/2.webp',
-      'https://cdn.dummyjson.com/product-images/shoes/sneakers/3.webp'
+      'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4da?w=400&h=400&fit=crop'
     ],
     Accessories: [
-      'https://cdn.dummyjson.com/product-images/accessories/leather-belt/1.webp',
-      'https://cdn.dummyjson.com/product-images/accessories/leather-belt/2.webp',
-      'https://cdn.dummyjson.com/product-images/accessories/leather-belt/3.webp'
+      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop'
     ],
     Sale: [
-      'https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp',
-      'https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/1.webp',
-      'https://cdn.dummyjson.com/product-images/shoes/sneakers/1.webp'
+      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop'
     ]
   };
 
@@ -86,7 +86,7 @@ function Home() {
           display: 'block'
         }}>
           <img 
-            src="https://cdn.dummyjson.com/product-images/womens-dresses/women-dress/1.webp" 
+            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=1200&fit=crop" 
             alt="Fashion Model"
             style={{
               width: '100%',
