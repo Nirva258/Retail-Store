@@ -486,34 +486,21 @@ function AdminDashboard() {
               </div>
             </div>
 
-            {/* Order Status Distribution */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Status Distribution</h3>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                {Object.entries(orderStats).map(([status, count]) => (
-                  <div key={status} className="text-center p-4 bg-gray-50 rounded-lg">
-                    <p className="text-2xl font-bold text-gray-900">{count}</p>
-                    <p className="text-sm text-gray-600 capitalize">{status}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             {/* Low Stock Alert */}
             {lowStockItems.length > 0 && (
-              <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-6">
-                <div className="flex items-start">
-                  <span className="text-2xl mr-3">Warning</span>
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-red-900 mb-2">Low Stock Alert!</h3>
-                    <p className="text-red-700 mb-3">{lowStockItems.length} products are running low on stock.</p>
-                    <div className="space-y-2">
+              <div className="low-stock-alert-container">
+                <div className="low-stock-alert-header">
+                  <div className="low-stock-warning-icon">⚠️</div>
+                  <div className="low-stock-alert-content">
+                    <h3 className="low-stock-alert-title">Low Stock Alert!</h3>
+                    <p className="low-stock-alert-message">{lowStockItems.length} products are running low on stock.</p>
+                    <div className="low-stock-products-list">
                       {lowStockItems.slice(0, 5).map(product => {
                         const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
                         return (
-                          <div key={product.id} className="flex justify-between items-center bg-white p-2 rounded">
-                            <span className="text-sm font-medium text-gray-900">{product.name}</span>
-                            <span className="text-sm text-red-600 font-semibold">{totalStock} left</span>
+                          <div key={product.id} className="low-stock-product-item">
+                            <span className="low-stock-product-name">{product.name}</span>
+                            <span className="low-stock-product-count">{totalStock} left</span>
                           </div>
                         );
                       })}
@@ -1090,42 +1077,45 @@ function AdminDashboard() {
 
         {/* Reviews Tab */}
         {activeTab === 'reviews' && (
-          <div className="bg-white rounded-xl shadow-md">
-            <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-900">Customer Reviews ({reviews.length})</h2>
+          <div className="reviews-container">
+            <div className="analytics-card-header" style={{ padding: '1.5rem 2rem', borderBottom: '2px solid #f3f4f6' }}>
+              <h2 className="analytics-title">Customer Reviews ({reviews.length})</h2>
             </div>
-            <div className="divide-y divide-gray-200">
+            <div>
               {reviews.map((review) => (
-                <div key={review.id} className="p-6 hover:bg-gray-50">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <span className="font-semibold text-gray-900">{review.user?.name}</span>
-                        <div className="flex">
+                <div key={review.id} className="review-card">
+                  <div className="review-header">
+                    <div className="review-info">
+                      <div className="review-meta">
+                        <span className="review-author">{review.user?.name}</span>
+                        <div className="review-stars">
                           {Array.from({ length: 5 }, (_, i) => (
-                            <span key={i} className={i < review.rating ? 'text-yellow-400 text-lg' : 'text-gray-300 text-lg'}>★</span>
+                            <span key={i} style={{ color: i < review.rating ? '#fbbf24' : '#d1d5db' }}>★</span>
                           ))}
                         </div>
-                        <span className="text-sm text-gray-500">
+                        <span className="review-product">
                           for {review.product?.name}
                         </span>
                       </div>
                       {review.comment && (
-                        <p className="text-gray-700 mb-2 bg-gray-50 p-3 rounded-lg">{review.comment}</p>
+                        <p className="review-comment">{review.comment}</p>
                       )}
-                      <p className="text-sm text-gray-500">
+                      <p className="review-date">
                         Date: {new Date(review.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     <button
                       onClick={() => handleDeleteReview(review.id)}
-                      className="ml-4 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium"
+                      className="review-delete-btn"
                     >
                       Delete
                     </button>
                   </div>
                 </div>
               ))}
+              {reviews.length === 0 && (
+                <div className="no-data-message">No reviews available</div>
+              )}
             </div>
           </div>
         )}
