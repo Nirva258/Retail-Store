@@ -20,39 +20,27 @@ async function main() {
   console.log('Existing data cleared');
 
   // Create admin user
-  const adminPassword = await bcrypt.hash('admin123', 10);
+  const adminPassword = await bcrypt.hash('N@ruto03', 10);
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@example.com' },
+    where: { email: 'nirvastore@gmail.com' },
     update: {},
     create: {
       name: 'Admin User',
-      email: 'admin@example.com',
+      email: 'nirvastore@gmail.com',
       password_hash: adminPassword,
       role: 'admin'
     }
   });
 
   // Create sample customers
-  const customer1Password = await bcrypt.hash('password123', 10);
+  const customer1Password = await bcrypt.hash('KyoSoma23!', 10);
   const customer1 = await prisma.user.upsert({
-    where: { email: 'alice@example.com' },
+    where: { email: 'nirva@gmail.com' },
     update: {},
     create: {
-      name: 'Alice Smith',
-      email: 'alice@example.com',
+      name: 'Nirva Patel',
+      email: 'nirva@gmail.com',
       password_hash: customer1Password,
-      role: 'customer'
-    }
-  });
-
-  const customer2Password = await bcrypt.hash('password123', 10);
-  const customer2 = await prisma.user.upsert({
-    where: { email: 'bob@example.com' },
-    update: {},
-    create: {
-      name: 'Bob Jones',
-      email: 'bob@example.com',
-      password_hash: customer2Password,
       role: 'customer'
     }
   });
@@ -1715,10 +1703,10 @@ async function main() {
 
   await prisma.review.create({
     data: {
-        user_id: customer2.id,
+        user_id: customer1.id,
       product_id: createdProducts[1].id,
       rating: 4,
-      comment: 'Nice jeans, good quality but a bit pricey.'
+      comment: 'Nice product, good quality but a bit pricey.'
     }
   });
 
@@ -1733,9 +1721,8 @@ async function main() {
 
   console.log('Database seeded successfully!');
   console.log(`Created ${createdProducts.length} products across all categories`);
-  console.log('Admin user: admin@example.com / admin123');
-  console.log('Customer 1: alice@example.com / password123');
-  console.log('Customer 2: bob@example.com / password123');
+  console.log('Admin user: nirvastore@gmail.com / N@ruto03');
+  console.log('Customer: nirva@gmail.com / KyoSoma23!');
 }
 
 main()
