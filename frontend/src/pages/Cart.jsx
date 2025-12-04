@@ -93,6 +93,9 @@ function Cart() {
                   <img
                     src={item.variant?.product?.image_url || 'https://via.placeholder.com/150x150?text=No+Image'}
                     alt={item.variant?.product?.name || 'Product'}
+                    width={150}
+                    height={150}
+                    loading="lazy"
                   />
                 </div>
 

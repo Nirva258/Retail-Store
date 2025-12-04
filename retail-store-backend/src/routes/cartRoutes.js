@@ -60,6 +60,15 @@ router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
   try {
     const { variant_id, quantity = 1 } = req.body;
 
+    // Verify user exists in database
+    const user = await req.prisma.user.findUnique({
+      where: { id: req.user.id }
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: "User not found. Please log in again." });
+    }
+
     // Check if variant exists and has stock
     const productVariant = await req.prisma.productVariant.findUnique({
       where: { id: parseInt(variant_id) },
@@ -126,6 +135,14 @@ router.post("/add", authMiddleware, cartRateLimit, async (req, res) => {
     }
   } catch (error) {
     console.error("Error adding to cart:", error);
+    
+    // Handle foreign key constraint violation
+    if (error.code === 'P2003') {
+      return res.status(401).json({ 
+        error: "User session invalid. Please log out and log in again." 
+      });
+    }
+    
     res.status(500).json({ error: "Internal server error" });
   }
 });

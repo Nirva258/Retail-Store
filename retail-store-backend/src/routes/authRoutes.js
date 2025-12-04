@@ -37,8 +37,8 @@ router.post("/register", authRateLimit, validateRegistration, async (req, res, n
 
     // In a real application, send verification email here
     // For demo purposes, we'll auto-verify or simulate email verification
-    console.log(`📧 [SIMULATED] Verification email sent to ${email}`);
-    console.log(`📧 [SIMULATED] Verification link: http://localhost:5173/verify-email?token=${crypto.randomBytes(32).toString('hex')}`);
+    console.log(`[SIMULATED] Verification email sent to ${email}`);
+    console.log(`[SIMULATED] Verification link: http://localhost:5173/verify-email?token=${crypto.randomBytes(32).toString('hex')}`);
 
     res.status(201).json({ 
       message: "User registered! Please check your email to verify your account.",
@@ -144,9 +144,9 @@ router.post("/forgot-password", authRateLimit, async (req, res) => {
     });
 
     // In a real application, send email here
-    console.log(`📧 [SIMULATED] Password reset email sent to ${email}`);
-    console.log(`📧 [SIMULATED] Reset link: http://localhost:5173/reset-password?token=${resetToken}`);
-    console.log(`📧 [SIMULATED] Token expires at: ${expiresAt.toISOString()}`);
+    console.log(`[SIMULATED] Password reset email sent to ${email}`);
+    console.log(`[SIMULATED] Reset link: http://localhost:5173/reset-password?token=${resetToken}`);
+    console.log(`[SIMULATED] Token expires at: ${expiresAt.toISOString()}`);
 
     res.json({ message: "If the email exists, a reset link has been sent." });
   } catch (err) {

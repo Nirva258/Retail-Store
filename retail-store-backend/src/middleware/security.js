@@ -54,6 +54,18 @@ const sanitizeInput = (req, res, next) => {
   next();
 };
 
+// Blocked email domains for registration
+const BLOCKED_EMAIL_DOMAINS = [
+  'example.com',
+  'example.org',
+  'example.net',
+  'test.com',
+  'test.org',
+  'test.net',
+  'localhost',
+  'invalid.com'
+];
+
 // Validation rules for user registration
 const validateRegistration = [
   body('name')
@@ -66,7 +78,14 @@ const validateRegistration = [
   body('email')
     .isEmail()
     .normalizeEmail()
-    .withMessage('Please provide a valid email address'),
+    .withMessage('Please provide a valid email address')
+    .custom((value) => {
+      const domain = value.split('@')[1]?.toLowerCase();
+      if (BLOCKED_EMAIL_DOMAINS.includes(domain)) {
+        throw new Error('Email addresses from test/example domains are not allowed. Please use a real email address.');
+      }
+      return true;
+    }),
   
   body('password')
     .isLength({ min: 8 })

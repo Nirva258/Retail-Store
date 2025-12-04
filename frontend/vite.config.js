@@ -4,6 +4,42 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          // Split node_modules into separate chunks
+          if (id.includes('node_modules')) {
+            if (id.includes('react-dom')) {
+              return 'react-dom';
+            }
+            if (id.includes('react-router-dom')) {
+              return 'react-router';
+            }
+            if (id.includes('react')) {
+              return 'react';
+            }
+            if (id.includes('axios')) {
+              return 'axios';
+            }
+            // Other vendor libraries
+            return 'vendor';
+          }
+        }
+      }
+    },
+    chunkSizeWarningLimit: 1000,
+    minify: 'esbuild',
+    target: 'es2015',
+    cssCodeSplit: true,
+    sourcemap: false, // Disable sourcemaps in production for smaller bundles
+    terserOptions: {
+      compress: {
+        drop_console: true, // Remove console.log in production
+        drop_debugger: true
+      }
+    }
+  },
   preview: {
     port: process.env.PORT || 5173,
     host: true,

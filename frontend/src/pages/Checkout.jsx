@@ -7,6 +7,7 @@ import './Checkout.css';
 
 function Checkout() {
   const [loading, setLoading] = useState(false);
+  const [orderCompleted, setOrderCompleted] = useState(false);
   const [orderData, setOrderData] = useState({
     payment_method: 'credit_card'
   });
@@ -17,17 +18,11 @@ function Checkout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log('Checkout mounted');
-    console.log('Cart items:', cartItems);
-    console.log('Cart total:', cartTotal);
-    console.log('User:', user);
-    
-    // Only redirect if cart is definitely empty (not just loading)
-    if (cartItems !== null && cartItems !== undefined && cartItems.length === 0) {
-      console.log('Cart is empty, redirecting to cart page...');
+    // Only redirect if cart is empty AND we haven't just completed an order
+    if (!orderCompleted && cartItems !== null && cartItems !== undefined && cartItems.length === 0) {
       setTimeout(() => navigate('/cart'), 1000); // Small delay to show message
     }
-  }, [cartItems, cartTotal, user, navigate]);
+  }, [cartItems, cartTotal, user, navigate, orderCompleted]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -67,6 +62,9 @@ function Checkout() {
     try {
       const response = await orderAPI.createOrder(orderData);
       
+      // Mark order as completed to prevent empty cart redirect
+      setOrderCompleted(true);
+      
       // Clear cart after successful order
       await clearCart();
       
@@ -82,7 +80,6 @@ function Checkout() {
     } catch (error) {
       console.error('Error creating order:', error);
       alert(error.response?.data?.error || 'Failed to create order. Please try again.');
-    } finally {
       setLoading(false);
     }
   };

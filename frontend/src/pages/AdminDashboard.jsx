@@ -85,17 +85,11 @@ function AdminDashboard() {
 
   const fetchOverviewStats = async () => {
     try {
-      console.log('Fetching overview stats...');
-      
       const [productsRes, ordersRes, reviewsRes] = await Promise.all([
         productAPI.getProducts({ limit: 1 }),
         orderAPI.getAllOrders({ limit: 1000 }),
         reviewAPI.getAllReviews({ limit: 1 })
       ]);
-
-      console.log('Products Response:', productsRes.data);
-      console.log('Orders Response:', ordersRes.data);
-      console.log('Reviews Response:', reviewsRes.data);
 
       const allOrders = ordersRes.data.orders || [];
       const today = new Date().toDateString();
@@ -119,7 +113,6 @@ function AdminDashboard() {
         lowStockProducts: 0 // Will be calculated when fetching products
       };
 
-      console.log('Calculated Stats:', calculatedStats);
       setStats(calculatedStats);
 
       setOrderStats({
@@ -138,11 +131,8 @@ function AdminDashboard() {
 
   const fetchSalesAnalytics = async (days = salesPeriod) => {
     try {
-      console.log('Fetching sales analytics...');
       const response = await orderAPI.getAllOrders({ limit: 1000 });
       const orders = response.data.orders || [];
-      
-      console.log('Analytics Orders:', orders.length, 'orders found');
 
       // Calculate daily sales (last N days based on selection)
       const lastNDays = Array.from({ length: days }, (_, i) => {
@@ -235,9 +225,7 @@ function AdminDashboard() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      console.log('Fetching orders for table...');
       const response = await orderAPI.getAllOrders({ limit: 100 });
-      console.log('Orders for table:', response.data);
       setOrders(response.data.orders || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
@@ -251,14 +239,9 @@ function AdminDashboard() {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      console.log('Fetching customers...');
       const response = await userAPI.getAllUsers({ limit: 1000 });
-      
-      console.log('Users Response:', response.data);
       const users = response.data.users || [];
       const customerUsers = users.filter(u => u.role !== 'admin');
-      
-      console.log('Found', customerUsers.length, 'customers');
       
       setCustomers(customerUsers);
       setCustomerStats({
@@ -355,7 +338,6 @@ function AdminDashboard() {
       fetchOverviewStats();
       // Show success message
       const order = orders.find(o => o.id === orderId);
-      console.log(`Order #${orderId} status updated to ${status}`);
     } catch (error) {
       console.error('Error updating order status:', error);
       alert(`Failed to update order status: ${error.response?.data?.error || error.message}`);

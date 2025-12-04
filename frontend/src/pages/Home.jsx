@@ -416,6 +416,97 @@ function Home() {
         </div>
       </section>
 
+      {/* Stats Section */}
+      <section className="py-12 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
+              Trusted by Fashion Lovers
+            </h2>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-pink-600 mb-1">10K+</div>
+              <div className="text-gray-600 text-sm">Happy Customers</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-pink-600 mb-1">500+</div>
+              <div className="text-gray-600 text-sm">Products</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-pink-600 mb-1">4.9★</div>
+              <div className="text-gray-600 text-sm">Average Rating</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-pink-600 mb-1">24/7</div>
+              <div className="text-gray-600 text-sm">Customer Support</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-12 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
+              What Our Customers Say
+            </h2>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-6" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem'}}>
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <div className="text-yellow-400 mb-3">
+                ★★★★★
+              </div>
+              <p className="text-gray-600 mb-3 text-sm">"Amazing quality and fast shipping! The dress fits perfectly."</p>
+              <div className="flex items-center">
+                <div>
+                  <div className="font-semibold text-gray-900 text-sm">Sarah Johnson</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <div className="text-yellow-400 mb-3">
+                ★★★★★
+              </div>
+              <p className="text-gray-600 mb-3 text-sm">"Great customer service and easy returns. Will shop here again!"</p>
+              <div className="flex items-center">
+                <div>
+                  <div className="font-semibold text-gray-900 text-sm">Maria Chen</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <div className="text-yellow-400 mb-3">
+                ★★★★★
+              </div>
+              <p className="text-gray-600 mb-3 text-sm">"Love the variety of styles. Found the perfect outfit!"</p>
+              <div className="flex items-center">
+                <div>
+                  <div className="font-semibold text-gray-900 text-sm">Alex Lee</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <div className="text-yellow-400 mb-3">
+                ★★★★★
+              </div>
+              <p className="text-gray-600 mb-3 text-sm">"Excellent shopping experience! Fast delivery and great quality products."</p>
+              <div className="flex items-center">
+                <div>
+                  <div className="font-semibold text-gray-900 text-sm">John Davis</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }

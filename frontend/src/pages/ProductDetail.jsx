@@ -14,7 +14,7 @@ function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [reviewForm, setReviewForm] = useState({ rating: 0, comment: '' });
   const [reviewLoading, setReviewLoading] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
@@ -23,17 +23,10 @@ function ProductDetail() {
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
-    console.log('ProductDetail Component Mounted! Product ID:', id);
-    console.log('Auth Status:', isAuthenticated);
     fetchProduct();
     fetchReviews();
     fetchRecommendations();
   }, [id]);
-
-  useEffect(() => {
-    console.log('Product Updated:', product);
-    console.log('Selected Variant:', selectedVariant);
-  }, [product, selectedVariant]);
 
   const fetchProduct = async () => {
     try {
@@ -76,41 +69,29 @@ function ProductDetail() {
   };
 
   const handleAddToCart = async () => {
-    console.log('Add to Cart clicked!'); // Debug
-    console.log('isAuthenticated:', isAuthenticated);
-    console.log('selectedVariant:', selectedVariant);
-    console.log('quantity:', quantity);
-    
     if (!isAuthenticated) {
-      console.log('Not authenticated, redirecting...');
       alert('Please login to add items to cart');
       navigate('/login');
       return;
     }
 
     if (!selectedVariant) {
-      console.log('No variant selected');
       alert('Please select a size');
       return;
     }
 
     if (selectedVariant.stock <= 0) {
-      console.log('Out of stock');
       alert('This size is currently out of stock');
       return;
     }
-
-    console.log('Adding to cart - Variant ID:', selectedVariant.id, 'Quantity:', quantity);
     
     setAddingToCart(true);
     try {
       const result = await addToCart(selectedVariant.id, quantity);
-      console.log('Add to cart result:', result);
       
       if (result.success) {
         alert('Product added to cart!');
         setQuantity(1); // Reset quantity
-        console.log('Item added successfully!');
       } else {
         alert(result.error || 'Failed to add item to cart');
         console.error('Failed to add:', result.error);
@@ -131,6 +112,12 @@ function ProductDetail() {
       return;
     }
 
+    // Validate that a rating is selected
+    if (!reviewForm.rating || reviewForm.rating === 0) {
+      alert('Please select a rating (1-5 stars)');
+      return;
+    }
+
     setReviewLoading(true);
     try {
       await reviewAPI.createReview({
@@ -139,7 +126,7 @@ function ProductDetail() {
         comment: reviewForm.comment
       });
       
-      setReviewForm({ rating: 5, comment: '' });
+      setReviewForm({ rating: 0, comment: '' });
       setShowReviewForm(false);
       fetchReviews();
       alert('Review submitted successfully!');
@@ -235,6 +222,10 @@ function ProductDetail() {
               src={product.image_url || 'https://via.placeholder.com/600x600?text=No+Image'}
               alt={product.name}
               className="product-main-image"
+              width={600}
+              height={600}
+              fetchPriority="high"
+              loading="eager"
             />
           </div>
 
@@ -318,7 +309,6 @@ function ProductDetail() {
               <div className="quantity-controls-detail">
                 <button
                   onClick={() => {
-                    console.log('Decrease clicked');
                     setQuantity(Math.max(1, quantity - 1));
                   }}
                   className="quantity-btn-detail"
@@ -329,12 +319,8 @@ function ProductDetail() {
                 <span className="quantity-value-detail">{quantity}</span>
                 <button
                   onClick={() => {
-                    console.log('Increase clicked, current quantity:', quantity, 'stock:', selectedVariant?.stock);
                     if (selectedVariant && quantity < selectedVariant.stock) {
                       setQuantity(quantity + 1);
-                      console.log('New quantity:', quantity + 1);
-                    } else {
-                      console.log('Cannot increase - at max stock or no variant selected');
                     }
                   }}
                   disabled={!selectedVariant || quantity >= (selectedVariant?.stock || 0)}
@@ -353,10 +339,7 @@ function ProductDetail() {
             {/* Action Buttons */}
             <div className="product-actions">
               <button
-                onClick={(e) => {
-                  console.log('BUTTON CLICKED! Event:', e);
-                  console.log('selectedVariant:', selectedVariant);
-                  console.log('addingToCart:', addingToCart);
+                onClick={() => {
                   handleAddToCart();
                 }}
                 disabled={!selectedVariant || selectedVariant.stock === 0 || addingToCart}
@@ -408,18 +391,25 @@ function ProductDetail() {
               <h3 className="review-form-title">Write Your Review</h3>
               
               <div className="form-group">
-                <label className="form-label">Rating</label>
+                <label className="form-label">Rating *</label>
                 <div className="rating-stars">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <span
                       key={star}
                       onClick={() => setReviewForm({ ...reviewForm, rating: star })}
                       className={`rating-star ${star <= reviewForm.rating ? 'text-yellow-400' : 'text-gray-300'}`}
+                      style={{ cursor: 'pointer' }}
+                      title={`${star} star${star > 1 ? 's' : ''}`}
                     >
                       ★
                     </span>
                   ))}
                 </div>
+                {reviewForm.rating === 0 && (
+                  <p style={{ color: '#6b7280', fontSize: '0.875rem', marginTop: '0.5rem' }}>
+                    Please select a rating (click on the stars above)
+                  </p>
+                )}
               </div>
 
               <div className="form-group">

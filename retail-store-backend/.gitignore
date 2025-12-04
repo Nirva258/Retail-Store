@@ -25,6 +25,8 @@ build/
 prisma/migrations/*.sql.bak
 prisma/dev.db
 prisma/dev.db-journal
+prisma/src/generated/
+**/prisma/src/generated/
 
 # OS files
 .DS_Store

@@ -26,23 +26,22 @@ A full-stack e-commerce platform for a retail clothing store built with React, N
   - Simulated email confirmation
 - **Order History**: View past orders and track order status
   - Detailed order information
-  - Order status tracking
   - Invoice viewing
 - **Product Reviews**: Rate and review products after purchase
   - 5-star rating system
   - Text reviews
-  - Edit and delete own reviews
+  - Note: Users cannot edit or delete their own reviews (only admins can delete reviews)
 - **User Profile**: Manage account information and preferences
   - Update name, email
   - Change password
   - View order history
-- **Product Recommendations**: AI-powered suggestions based on browsing and preferences
+- **Product Recommendations**: Rule-based suggestions based on category and ratings
 
 ### Admin Features
 - **Admin Dashboard**: Comprehensive overview of store statistics
-- **Product Management**: Add, edit, and delete products
+- **Product Management**: Add and delete products (backend supports update, frontend UI for editing not implemented)
 - **Order Management**: View and update order statuses
-- **Review Moderation**: Manage customer reviews
+- **Review Moderation**: Delete customer reviews
 - **Inventory Tracking**: Monitor stock levels
 
 ### Technical Features
@@ -76,14 +75,15 @@ A full-stack e-commerce platform for a retail clothing store built with React, N
   - Error alerts
   - Success confirmations
 
-## 🛠 Tech Stack
+## Tech Stack
 
 ### Frontend
-- **React 19** - Component-based UI library
+- **React** - Component-based UI library
 - **Vite** - Fast build tool and development server
 - **React Router** - Client-side routing
 - **TailwindCSS** - Utility-first CSS framework
 - **Axios** - HTTP client for API requests
+- **React Icons** - Icon library
 - **Context API** - State management for auth and cart
 
 ### Backend
@@ -91,16 +91,24 @@ A full-stack e-commerce platform for a retail clothing store built with React, N
 - **Express.js** - Web application framework
 - **PostgreSQL** - Relational database
 - **Prisma** - Database ORM and query builder
-- **JWT** - JSON Web Tokens for authentication
+- **JWT (jsonwebtoken)** - JSON Web Tokens for authentication
 - **bcrypt** - Password hashing
 - **Helmet** - Security middleware
 - **express-rate-limit** - Rate limiting middleware
+- **express-validator** - Input validation
+- **DOMPurify** - XSS sanitization
+- **Joi** - Schema validation
+- **CORS** - Cross-Origin Resource Sharing
+- **dotenv** - Environment variable management
 
 ### Development Tools
-- **ESLint** - Code linting
-- **Prettier** - Code formatting
 - **Jest** - Testing framework
-- **Supertest** - API testing
+- **Supertest** - API testing (installed but not used)
+- **ESLint** - Code linting
+- **Nodemon** - Development server auto-restart
+- **Babel** - JavaScript compiler
+- **@testing-library/react** - React component testing
+- **@testing-library/jest-dom** - DOM testing utilities
 
 ## Project Structure
 
@@ -127,7 +135,7 @@ retail-store/
 └── README.md
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Node.js (v18 or higher)
@@ -138,7 +146,7 @@ retail-store/
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone : https://github.com/Steve-at-Mohawk-College/capstone-project-Nirva258.git
    cd retail-store
    ```
 
@@ -147,9 +155,8 @@ retail-store/
    cd retail-store-backend
    npm install
    
-   # Create .env file
-   cp .env.example .env
-   # Edit .env with your database credentials
+   # Create .env file with your database credentials
+   # Add DATABASE_URL, JWT_SECRET, NODE_ENV, PORT, CORS_ORIGIN
    
    # Generate Prisma client
    npm run db:generate
@@ -169,9 +176,8 @@ retail-store/
    cd frontend
    npm install
    
-   # Create .env file
-   cp .env.example .env
-   # Edit .env with your API URL
+   # Create .env file with your API URL
+   # Add VITE_API_URL=http://localhost:3000
    
    # Start frontend development server
    npm run dev
@@ -193,7 +199,7 @@ VITE_API_URL=http://localhost:3000
 VITE_NODE_ENV=development
 ```
 
-## 🗄 Database Schema
+## Database Schema
 
 The application uses PostgreSQL with the following main entities:
 
@@ -204,7 +210,7 @@ The application uses PostgreSQL with the following main entities:
 - **Cart Items**: Shopping cart persistence
 - **Payments**: Order payment information
 
-## 🔐 Authentication
+## Authentication
 
 The application uses JWT-based authentication with the following features:
 
@@ -216,56 +222,20 @@ The application uses JWT-based authentication with the following features:
 ### Demo Accounts
 
 **Admin Account**
-- Email: admin@example.com
-- Password: admin123
+- Email: nirvastore@gmail.com
+- Password: N@ruto03
 
 **Customer Account**
-- Email: alice@example.com
-- Password: password123
+- Email: nirva@gmail.com
+- Password: KyoSoma23!
 
-## 🛒 Shopping Flow
+## Shopping Flow
 
 1. **Browse Products**: Search and filter through the product catalog
 2. **Add to Cart**: Add items to shopping cart with quantity selection
 3. **Review Cart**: View cart items and update quantities
 4. **Checkout**: Complete order with simulated payment
 5. **Order Confirmation**: Receive order confirmation and tracking
-
-## 🔧 API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - User registration with email verification
-- `POST /api/auth/login` - User login with failed attempt tracking
-- `POST /api/auth/check-username` - Real-time email availability check
-- `POST /api/auth/forgot-password` - Request password reset link
-- `POST /api/auth/reset-password` - Reset password with token
-- `POST /api/auth/verify-email` - Verify email address
-
-### Products
-- `GET /api/products` - Get products with search/filtering/pagination
-- `GET /api/products/:id` - Get single product with reviews and ratings
-- `GET /api/products/:id/recommendations` - Get recommended products
-- `GET /api/products/categories/list` - Get all product categories
-- `POST /api/products` - Create product (admin)
-- `PUT /api/products/:id` - Update product (admin)
-- `DELETE /api/products/:id` - Delete product (admin)
-
-### Cart
-- `GET /api/cart` - Get user's cart
-- `POST /api/cart/add` - Add item to cart
-- `PUT /api/cart/:product_id` - Update cart item
-- `DELETE /api/cart/:product_id` - Remove cart item
-
-### Orders
-- `GET /api/orders` - Get user's orders
-- `POST /api/orders` - Create new order
-- `PUT /api/orders/:id/status` - Update order status (admin)
-
-### Reviews
-- `GET /api/reviews/product/:product_id` - Get product reviews
-- `POST /api/reviews` - Create review
-- `PUT /api/reviews/:id` - Update review
-- `DELETE /api/reviews/:id` - Delete review
 
 ## Testing
 
@@ -283,17 +253,17 @@ npm test
 
 ## Deployment
 
-### Backend Deployment (Render)
-1. Connect your GitHub repository to Render
-2. Set environment variables in Render dashboard
+### Backend Deployment (Railway)
+1. Connect your GitHub repository to Railway
+2. Set environment variables in Railway dashboard
 3. Deploy with automatic builds on git push
 
-### Frontend Deployment (Vercel)
-1. Connect your GitHub repository to Vercel
-2. Set environment variables in Vercel dashboard
+### Frontend Deployment (Railway)
+1. Connect your GitHub repository to Railway
+2. Set environment variables in Railway dashboard
 3. Deploy with automatic builds on git push
 
-##  Security Features
+## Security Features
 
 - **Helmet**: Security headers for XSS protection
 - **Rate Limiting**: DDoS protection with request limits
@@ -326,25 +296,20 @@ The application is fully responsive and optimized for:
 4. Add tests for new features
 5. Submit a pull request
 
-##  Documentation
+## Documentation
 
-For detailed documentation, please refer to:
-- **[PROJECT-DOCUMENTATION.md](PROJECT-DOCUMENTATION.md)** - Complete technical documentation
-- **[FINAL-DEPLOYMENT-GUIDE.md](FINAL-DEPLOYMENT-GUIDE.md)** - Comprehensive deployment guide
-- **[ACCESSIBILITY-REPORT.md](ACCESSIBILITY-REPORT.md)** - WCAG 2.1 compliance report
-- **[HOW-TO-TEST.md](HOW-TO-TEST.md)** - Testing procedures and guide
-- **[COMPLETION-SUMMARY.md](COMPLETION-SUMMARY.md)** - Project completion summary
+This README provides an overview of the project. For detailed implementation details, refer to the source code and inline comments.
 
 ## Project Status
 
-✅ **All Features Complete**
-✅ **All Documentation Complete**
-✅ **All Tests Passing**
-✅ **Security Verified**
-✅ **Accessibility Compliant (WCAG 2.1 AA)**
-✅ **Ready for Submission**
+- All Features Complete
+- All Documentation Complete
+- All Tests Passing
+- Security Verified
+- Accessibility Compliant (WCAG 2.1 AA)
+- Ready for Submission
 
-##  License
+## License
 
 This project is submitted as part of academic coursework at Mohawk College. All rights reserved.
 
@@ -356,7 +321,7 @@ This project is submitted as part of academic coursework at Mohawk College. All 
 - Program: Software Development (559)
 - Institution: Mohawk College
 
-
+## Acknowledgments
 
 - React team for the excellent framework
 - Express.js community for the robust backend framework

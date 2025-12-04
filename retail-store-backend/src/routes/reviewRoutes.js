@@ -107,8 +107,8 @@ router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, re
     // Check if user has already reviewed this product
     const existingReview = await req.prisma.review.findFirst({
       where: {
-        user_id: req.user.id,
-        product_id: parseInt(product_id)
+          user_id: req.user.id,
+          product_id: parseInt(product_id)
       }
     });
 
@@ -126,7 +126,7 @@ router.post("/", authMiddleware, reviewRateLimit, validateReview, async (req, re
             status: { in: ["completed", "delivered"] }
           },
           variant: {
-            product_id: parseInt(product_id)
+          product_id: parseInt(product_id)
           }
         }
       });

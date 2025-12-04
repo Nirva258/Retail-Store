@@ -28,7 +28,6 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       if (token) {
         if (isTokenExpired(token)) {
-          console.log('Token expired on app start');
           logout();
           setLoading(false);
           return;
@@ -37,7 +36,6 @@ export const AuthProvider = ({ children }) => {
         try {
           const response = await userAPI.getProfile();
           setUser(response.data);
-          console.log('User profile loaded:', response.data);
         } catch (error) {
           console.error('Auth check failed:', error);
           logout();
@@ -55,7 +53,6 @@ export const AuthProvider = ({ children }) => {
 
     const checkTokenExpiration = () => {
       if (isTokenExpired(token)) {
-        console.log('Token expired, logging out');
         logout();
       }
     };

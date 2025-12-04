@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { authMiddleware, adminMiddleware } = require("../middleware/auth");
+const { validateProduct } = require("../middleware/security");
 
 // Get all products with search, filtering, and pagination
 router.get("/", async (req, res) => {
@@ -209,52 +210,63 @@ router.get("/categories/list", async (req, res) => {
 });
 
 // Admin routes for product management
-router.post("/", authMiddleware, adminMiddleware, async (req, res) => {
+router.post("/", authMiddleware, adminMiddleware, validateProduct, async (req, res) => {
   try {
     const { name, description, price, stock, category, size, color, image_url } = req.body;
     
+    // Create product with variant
     const product = await req.prisma.product.create({
       data: {
         name,
         description,
         price: parseFloat(price),
-        stock: parseInt(stock),
         category,
-        size,
-        color,
-        image_url
+        image_url,
+        variants: {
+          create: {
+            size: size || null,
+            color: color || null,
+            stock: parseInt(stock) || 0,
+            price: parseFloat(price),
+            sku: `${name.replace(/\s+/g, '-').toUpperCase()}-${size || 'ONESIZE'}-${color || 'DEFAULT'}-${Date.now()}`
+          }
+        }
+      },
+      include: {
+        variants: true
       }
     });
     
     res.status(201).json(product);
   } catch (error) {
     console.error("Error creating product:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: error.message || "Internal server error" });
   }
 });
 
 router.put("/:id", authMiddleware, adminMiddleware, async (req, res) => {
   try {
-    const { name, description, price, stock, category, size, color, image_url } = req.body;
+    const { name, description, price, category, image_url } = req.body;
     
+    // Update only Product fields (not variant fields)
     const product = await req.prisma.product.update({
       where: { id: parseInt(req.params.id) },
       data: {
         name,
         description,
         price: parseFloat(price),
-        stock: parseInt(stock),
         category,
-        size,
-        color,
         image_url
+      },
+      include: {
+        variants: true
       }
     });
     
     res.json(product);
   } catch (error) {
     console.error("Error updating product:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: error.message || "Internal server error" });
   }
 });
 

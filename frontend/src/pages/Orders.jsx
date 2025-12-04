@@ -8,6 +8,8 @@ function Orders() {
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   const location = useLocation();
 
   useEffect(() => {
@@ -18,9 +20,14 @@ function Orders() {
   useEffect(() => {
     if (location.state?.success) {
       const message = location.state?.message || 'Order placed successfully!';
-      alert(message);
-      // Clear the state to prevent showing alert again on refresh
+      setSuccessMessage(message);
+      setShowSuccessMessage(true);
+      // Clear the state to prevent showing message again on refresh
       window.history.replaceState({}, document.title);
+      // Auto-hide success message after 5 seconds
+      setTimeout(() => {
+        setShowSuccessMessage(false);
+      }, 5000);
     }
   }, [location.state]);
 
@@ -94,6 +101,28 @@ function Orders() {
           <p className="orders-page-subtitle">Track and manage your order history</p>
         </div>
 
+        {/* Success Message */}
+        {showSuccessMessage && (
+          <div className="order-success-banner">
+            <div className="order-success-content">
+              <svg className="order-success-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div className="order-success-text">
+                <h3 className="order-success-title">Order Placed Successfully!</h3>
+                <p className="order-success-message">{successMessage}</p>
+              </div>
+              <button 
+                className="order-success-close"
+                onClick={() => setShowSuccessMessage(false)}
+                aria-label="Close success message"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Orders List */}
         <div className="orders-list">
           {orders.map((order) => (
@@ -128,6 +157,9 @@ function Orders() {
                         <img
                           src={item.variant?.product?.image_url || 'https://via.placeholder.com/100x100?text=No+Image'}
                           alt={item.variant?.product?.name || 'Product'}
+                          width={100}
+                          height={100}
+                          loading="lazy"
                         />
                       </div>
                       <div className="order-item-details">

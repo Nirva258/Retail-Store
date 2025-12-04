@@ -59,13 +59,27 @@ function Products() {
   const loadItems = async () => {
     setIsLoading(true);
     try {
+      // Validate price filters
+      const minPriceNum = priceMin ? parseFloat(priceMin) : null;
+      const maxPriceNum = priceMax ? parseFloat(priceMax) : null;
+      
+      // Ensure prices are valid and non-negative
+      const validMinPrice = minPriceNum !== null && minPriceNum >= 0 ? minPriceNum : undefined;
+      const validMaxPrice = maxPriceNum !== null && maxPriceNum >= 0 ? maxPriceNum : undefined;
+      
+      // Ensure maxPrice >= minPrice if both are set
+      const finalMinPrice = validMinPrice !== undefined ? validMinPrice : undefined;
+      const finalMaxPrice = (validMaxPrice !== undefined && 
+                            (finalMinPrice === undefined || validMaxPrice >= finalMinPrice)) 
+                            ? validMaxPrice : undefined;
+
       const params = {
         page: pageNum,
         limit: itemsPerPage,
         search: searchQuery.trim() || undefined, // Use debounced search query
         category: activeCat !== 'All' ? activeCat : undefined,
-        minPrice: priceMin || undefined,
-        maxPrice: priceMax || undefined,
+        minPrice: finalMinPrice,
+        maxPrice: finalMaxPrice,
         sortBy: sortField,
         sortOrder: sortDir
       };
@@ -77,8 +91,6 @@ function Products() {
         ...product,
         totalStock: product.variants?.reduce((sum, variant) => sum + (variant.stock || 0), 0) || 0
       }));
-      
-      console.log('Products loaded with stock:', productsWithStock);
       
       setItemList(productsWithStock);
       setPageInfo(response.data.pagination);
@@ -201,12 +213,6 @@ function Products() {
   };
 
   const addItemToCart = async (product) => {
-    console.log('ADD TO CART CLICKED on Products page!');
-    console.log('Product:', product);
-    console.log('Total Stock:', product.totalStock);
-    console.log('Variants:', product.variants);
-    console.log('Authenticated:', isAuthenticated);
-    
     if (!isAuthenticated) {
       alert('Please login to add items to cart');
       return;
@@ -218,17 +224,12 @@ function Products() {
       // Find first variant with stock
       const availableVariant = product.variants.find(v => v.stock > 0);
       
-      console.log('Found available variant:', availableVariant);
-      
       if (!availableVariant) {
-        console.log('No available variant found');
         alert('This product is currently out of stock');
         return;
       }
 
-      console.log('Calling addToCart with variant ID:', availableVariant.id);
       const result = await addToCart(availableVariant.id, 1);
-      console.log('Result:', result);
       
       if (result.success) {
         announceToScreenReader('Item added to cart');
@@ -237,7 +238,6 @@ function Products() {
         alert(result.error || 'Failed to add item to cart');
       }
     } else {
-      console.log('No variants available');
       alert('This product is not available. Please try another product.');
     }
   };
@@ -357,8 +357,16 @@ function Products() {
                 <input
                   type="number"
                   id="minPrice"
+                  min="0"
+                  step="0.01"
                   value={priceMin}
-                  onChange={(e) => setPriceMin(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Allow empty string or valid positive number
+                    if (value === '' || (parseFloat(value) >= 0 && !isNaN(parseFloat(value)))) {
+                      setPriceMin(value);
+                    }
+                  }}
                   placeholder="0"
                 />
               </div>
@@ -368,10 +376,23 @@ function Products() {
                 <input
                   type="number"
                   id="maxPrice"
+                  min={priceMin ? parseFloat(priceMin) : 0}
+                  step="0.01"
                   value={priceMax}
-                  onChange={(e) => setPriceMax(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Allow empty string or valid positive number
+                    if (value === '' || (parseFloat(value) >= 0 && !isNaN(parseFloat(value)))) {
+                      setPriceMax(value);
+                    }
+                  }}
                   placeholder="1000"
                 />
+                {priceMin && priceMax && parseFloat(priceMax) < parseFloat(priceMin) && (
+                  <p style={{ color: '#ef4444', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+                    Max price must be greater than or equal to min price
+                  </p>
+                )}
               </div>
 
               <div className="input-group">
@@ -440,6 +461,10 @@ function Products() {
                       src={product.image_url || 'https://via.placeholder.com/300x300?text=No+Image'}
                       alt={product.name}
                       className="item-img"
+                      width={300}
+                      height={300}
+                      loading="lazy"
+                      fetchPriority="low"
                     />
                   </div>
                   <div className="item-details">
@@ -461,16 +486,11 @@ function Products() {
                     
                     <button
                       onClick={(e) => {
-                        console.log('BUTTON CLICKED!', product.name);
-                        console.log('Total Stock:', product.totalStock);
-                        console.log('Button Disabled:', product.totalStock === 0);
                         e.preventDefault();
                         e.stopPropagation();
                         if (product.totalStock > 0) {
-                          console.log('Stock available, calling addItemToCart');
                           addItemToCart(product);
                         } else {
-                          console.log('No stock available');
                           alert('This product is out of stock');
                         }
                       }}

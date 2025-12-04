@@ -1563,7 +1563,7 @@ async function main() {
       description: "Light and airy summer dress, perfect for warm weather",
       price: 89.99,
       category: "Dresses",
-      image_url: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=500&fit=crop",
+      image_url: "https://media.istockphoto.com/id/178851955/photo/flowery-evase-bateau-yellow-dress.jpg?s=1024x1024&w=is&k=20&c=ZpnWFU4355v8gt37qLl1v4tf5Ha3QX4vhDZrqUDHhCQ=",
       variants: [
         { size: "S", color: "Floral", stock: 10, price: 89.99 },
         { size: "M", color: "Floral", stock: 12, price: 89.99 },

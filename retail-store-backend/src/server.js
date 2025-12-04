@@ -36,9 +36,6 @@ if (!corsOrigins.includes('https://irvaretail.it.com')) {
   corsOrigins.push('https://irvaretail.it.com');
 }
 
-console.log('CORS Origins:', corsOrigins);
-console.log('NODE_ENV:', process.env.NODE_ENV);
-
 app.use(cors({
   origin: function (origin, callback) {
     // Allow requests with no origin (like mobile apps, Postman, etc.)
@@ -50,7 +47,6 @@ app.use(cors({
     if (corsOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      console.log('CORS blocked origin:', origin);
       callback(new Error('Not allowed by CORS'));
     }
   },
