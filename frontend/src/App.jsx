@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import ToastContainer from './components/ToastContainer';
 import './App.css';
 
 // Lazy load non-critical components
@@ -127,6 +128,7 @@ function App() {
                 <Footer />
               </Suspense>
             )}
+            <ToastContainer />
           </div>
         </Router>
       </CartProvider>

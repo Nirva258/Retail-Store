@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { productAPI, reviewAPI } from '../services/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
+import { showError, showSuccess, showWarning } from '../utils/notifications';
 import './ProductDetail.css';
 
 function ProductDetail() {
@@ -70,18 +71,18 @@ function ProductDetail() {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      alert('Please login to add items to cart');
-      navigate('/login');
+      showWarning('Please login to add items to cart');
+      setTimeout(() => navigate('/login'), 1500);
       return;
     }
 
     if (!selectedVariant) {
-      alert('Please select a size');
+      showWarning('Please select a size');
       return;
     }
 
     if (selectedVariant.stock <= 0) {
-      alert('This size is currently out of stock');
+      showError('This size is currently out of stock');
       return;
     }
     
@@ -90,15 +91,15 @@ function ProductDetail() {
       const result = await addToCart(selectedVariant.id, quantity);
       
       if (result.success) {
-        alert('Product added to cart!');
+        showSuccess('Product added to cart!');
         setQuantity(1); // Reset quantity
       } else {
-        alert(result.error || 'Failed to add item to cart');
+        showError(result.error || 'Failed to add item to cart');
         console.error('Failed to add:', result.error);
       }
     } catch (error) {
       console.error('Error in handleAddToCart:', error);
-      alert('An error occurred. Please check console for details.');
+      showError('An error occurred. Please try again.');
     } finally {
       setAddingToCart(false);
     }
@@ -107,14 +108,14 @@ function ProductDetail() {
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
-      alert('Please login to submit a review');
-      navigate('/login');
+      showWarning('Please login to submit a review');
+      setTimeout(() => navigate('/login'), 1500);
       return;
     }
 
     // Validate that a rating is selected
     if (!reviewForm.rating || reviewForm.rating === 0) {
-      alert('Please select a rating (1-5 stars)');
+      showWarning('Please select a rating (1-5 stars)');
       return;
     }
 
@@ -129,10 +130,10 @@ function ProductDetail() {
       setReviewForm({ rating: 0, comment: '' });
       setShowReviewForm(false);
       fetchReviews();
-      alert('Review submitted successfully!');
+      showSuccess('Review submitted successfully!');
     } catch (error) {
       console.error('Error submitting review:', error);
-      alert(error.response?.data?.error || 'Failed to submit review');
+      showError(error.response?.data?.error || 'Failed to submit review');
     } finally {
       setReviewLoading(false);
     }

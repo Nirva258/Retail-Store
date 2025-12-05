@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { orderAPI } from '../services/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
+import { showError, showSuccess } from '../utils/notifications';
 import './Checkout.css';
 
 function Checkout() {
@@ -68,18 +69,23 @@ function Checkout() {
       // Clear cart after successful order
       await clearCart();
       
+      // Show success toast
+      showSuccess('Order placed successfully!');
+      
       // Redirect to orders page with success message
-      navigate('/orders', {
-        state: { 
-          order: response.data.order,
-          payment: response.data.payment,
-          success: true,
-          message: 'Order placed successfully!'
-        }
-      });
+      setTimeout(() => {
+        navigate('/orders', {
+          state: { 
+            order: response.data.order,
+            payment: response.data.payment,
+            success: true,
+            message: 'Order placed successfully!'
+          }
+        });
+      }, 1000);
     } catch (error) {
       console.error('Error creating order:', error);
-      alert(error.response?.data?.error || 'Failed to create order. Please try again.');
+      showError(error.response?.data?.error || 'Failed to create order. Please try again.');
       setLoading(false);
     }
   };

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { productAPI, orderAPI, reviewAPI, userAPI } from '../services/api';
+import { showError, showSuccess, confirm } from '../utils/notifications';
 import './AdminDashboard.css';
 
 function AdminDashboard() {
@@ -125,7 +126,7 @@ function AdminDashboard() {
     } catch (error) {
       console.error('Error fetching overview stats:', error);
       console.error('Error details:', error.response?.data || error.message);
-      alert('Failed to load dashboard data. Please check if you are logged in as admin.');
+      showError('Failed to load dashboard data. Please check if you are logged in as admin.');
     }
   };
 
@@ -291,37 +292,39 @@ function AdminDashboard() {
         image_url: ''
       });
       fetchProducts();
-      alert('Product created successfully!');
+      showSuccess('Product created successfully!');
     } catch (error) {
       console.error('Error creating product:', error);
-      alert('Failed to create product');
+      showError('Failed to create product');
     } finally {
       setLoading(false);
     }
   };
 
   const handleDeleteProduct = async (productId) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
+    const confirmed = await confirm('Are you sure you want to delete this product?', 'Delete Product');
+    if (confirmed) {
       try {
         await productAPI.deleteProduct(productId);
         fetchProducts();
-        alert('Product deleted successfully!');
+        showSuccess('Product deleted successfully!');
       } catch (error) {
         console.error('Error deleting product:', error);
-        alert('Failed to delete product');
+        showError('Failed to delete product');
       }
     }
   };
 
   const handleDeleteReview = async (reviewId) => {
-    if (window.confirm('Are you sure you want to delete this review?')) {
+    const confirmed = await confirm('Are you sure you want to delete this review?', 'Delete Review');
+    if (confirmed) {
       try {
         await reviewAPI.deleteReviewAdmin(reviewId);
         fetchReviews();
-        alert('Review deleted successfully!');
+        showSuccess('Review deleted successfully!');
       } catch (error) {
         console.error('Error deleting review:', error);
-        alert('Failed to delete review');
+        showError('Failed to delete review');
       }
     }
   };
@@ -340,7 +343,7 @@ function AdminDashboard() {
       const order = orders.find(o => o.id === orderId);
     } catch (error) {
       console.error('Error updating order status:', error);
-      alert(`Failed to update order status: ${error.response?.data?.error || error.message}`);
+      showError(`Failed to update order status: ${error.response?.data?.error || error.message}`);
       // Refresh orders to get correct status
       fetchOrders();
     }
@@ -937,13 +940,17 @@ function AdminDashboard() {
                             <select
                               key={`order-status-${order.id}-${order.status}`}
                               value={order.status}
-                              onChange={(e) => {
+                              onChange={async (e) => {
                                 const newStatus = e.target.value;
                                 const oldStatus = order.status;
                                 if (newStatus === oldStatus) return;
                                 
-                                if (window.confirm(`Change order #${order.id} status from ${oldStatus.toUpperCase()} to ${newStatus.toUpperCase()}?`)) {
+                                const confirmed = await confirm(`Change order #${order.id} status from ${oldStatus.toUpperCase()} to ${newStatus.toUpperCase()}?`, 'Update Order Status');
+                                if (confirmed) {
                                   updateOrderStatus(order.id, newStatus);
+                                } else {
+                                  // Reset select to old value if cancelled
+                                  e.target.value = oldStatus;
                                 }
                                 // The key ensures React resets the select if status doesn't change
                               }}

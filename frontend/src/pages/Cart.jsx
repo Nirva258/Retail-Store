@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
+import { confirm, showSuccess } from '../utils/notifications';
 import './Cart.css';
 
 function Cart() {
@@ -16,14 +17,18 @@ function Cart() {
   };
 
   const handleRemoveItem = async (variantId) => {
-    if (window.confirm('Are you sure you want to remove this item from your cart?')) {
+    const confirmed = await confirm('Are you sure you want to remove this item from your cart?', 'Remove Item');
+    if (confirmed) {
       await removeFromCart(variantId);
+      showSuccess('Item removed from cart');
     }
   };
 
   const handleClearCart = async () => {
-    if (window.confirm('Are you sure you want to clear your entire cart?')) {
+    const confirmed = await confirm('Are you sure you want to clear your entire cart?', 'Clear Cart');
+    if (confirmed) {
       await clearCart();
+      showSuccess('Cart cleared');
     }
   };
 

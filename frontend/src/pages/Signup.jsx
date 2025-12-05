@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
 import { sanitizeInput, validateName, validateEmail, validatePassword } from '../utils/security';
+import { showSuccess } from '../utils/notifications';
 import '../App.css';
           
 
@@ -91,8 +92,10 @@ function Signup() {
     try {
       const result = await register(sanitizedName, sanitizedEmail, sanitizedPassword);
       if (result.success) {
-        alert('Account created successfully! Please login.');
-        navigate('/login');
+        showSuccess('Account created successfully! Please login.');
+        setTimeout(() => {
+          navigate('/login');
+        }, 1500);
       } else {
         setErrorMsg(result.error);
       }

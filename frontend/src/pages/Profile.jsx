@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { userAPI } from '../services/api';
+import { showSuccess } from '../utils/notifications';
 import './Profile.css';
 
 function Profile() {
@@ -52,7 +53,7 @@ function Profile() {
     try {
       const result = await updateProfile(profileForm);
       if (result.success) {
-        alert('Profile updated successfully!');
+        showSuccess('Profile updated successfully!');
       } else {
         setErrors({ profile: result.error });
       }
@@ -85,7 +86,7 @@ function Profile() {
     try {
       const result = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
       if (result.success) {
-        alert('Password changed successfully!');
+        showSuccess('Password changed successfully!');
         setPasswordForm({
           currentPassword: '',
           newPassword: '',

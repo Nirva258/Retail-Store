@@ -4,6 +4,7 @@ import { productAPI } from '../services/api';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { generateId, announceToScreenReader, ariaLabels } from '../utils/accessibility';
+import { showError, showSuccess, showWarning } from '../utils/notifications';
 import './Products.css';
 
 function Products() {
@@ -214,7 +215,7 @@ function Products() {
 
   const addItemToCart = async (product) => {
     if (!isAuthenticated) {
-      alert('Please login to add items to cart');
+      showWarning('Please login to add items to cart');
       return;
     }
 
@@ -225,7 +226,7 @@ function Products() {
       const availableVariant = product.variants.find(v => v.stock > 0);
       
       if (!availableVariant) {
-        alert('This product is currently out of stock');
+        showError('This product is currently out of stock');
         return;
       }
 
@@ -233,12 +234,12 @@ function Products() {
       
       if (result.success) {
         announceToScreenReader('Item added to cart');
-        alert('Product added to cart!');
+        showSuccess('Product added to cart!');
       } else {
-        alert(result.error || 'Failed to add item to cart');
+        showError(result.error || 'Failed to add item to cart');
       }
     } else {
-      alert('This product is not available. Please try another product.');
+      showError('This product is not available. Please try another product.');
     }
   };
 
@@ -491,7 +492,7 @@ function Products() {
                         if (product.totalStock > 0) {
                           addItemToCart(product);
                         } else {
-                          alert('This product is out of stock');
+                          showError('This product is out of stock');
                         }
                       }}
                       disabled={product.totalStock === 0}
