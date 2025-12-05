@@ -33,10 +33,15 @@ export default defineConfig({
     target: 'es2015',
     cssCodeSplit: true,
     sourcemap: false, // Disable sourcemaps in production for smaller bundles
+    // Enable compression and optimization
+    reportCompressedSize: true,
+    // Optimize chunk loading
+    assetsInlineLimit: 4096, // Inline small assets (< 4kb) as base64
     terserOptions: {
       compress: {
         drop_console: true, // Remove console.log in production
-        drop_debugger: true
+        drop_debugger: true,
+        pure_funcs: ['console.log', 'console.info', 'console.debug']
       }
     }
   },

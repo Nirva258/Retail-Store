@@ -99,6 +99,10 @@ pnpm-lock.yaml
 .vercel
 .netlify/
 
+# Lighthouse reports
+*.report.html
+localhost_*.report.html
+
 
 
 

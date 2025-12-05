@@ -12,7 +12,11 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:ci": "jest --ci --coverage --watchAll=false"
+    "test:ci": "jest --ci --coverage --watchAll=false",
+    "lighthouse": "lhci autorun",
+    "lighthouse:perf": "lighthouse http://localhost:5173 --only-categories=performance --view",
+    "lighthouse:all": "lighthouse http://localhost:5173 --view",
+    "lighthouse:ci": "lhci autorun"
   },
   "dependencies": {
     "axios": "^1.12.2",
@@ -25,6 +29,7 @@
     "@babel/preset-env": "^7.25.9",
     "@babel/preset-react": "^7.25.9",
     "@eslint/js": "^9.36.0",
+    "@lhci/cli": "^0.12.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
     "@testing-library/user-event": "^14.5.2",

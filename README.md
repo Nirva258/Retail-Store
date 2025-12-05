@@ -251,6 +251,29 @@ cd frontend
 npm test
 ```
 
+### Performance Testing with Lighthouse
+
+```bash
+cd frontend
+
+# First, build the production version
+npm run build
+
+# Start the preview server in one terminal
+npm run preview
+
+# In another terminal, run Lighthouse performance test only
+npm run lighthouse:perf
+
+
+**Performance-only command:**
+- `npm run lighthouse:perf` - Tests only Performance category and opens results in browser
+
+**All categories command:**
+- `npm run lighthouse:all` - Tests all categories (Performance, Accessibility, Best Practices, SEO) and opens results in browser
+
+
+
 ## Deployment
 
 ### Backend Deployment (Railway)

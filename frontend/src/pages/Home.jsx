@@ -24,36 +24,32 @@ function Home() {
     }
   ];
 
+  // Use local optimized WebP images for better performance
   const categoryImages = {
     Men: [
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1610384104075-80269279d771?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1594938299272-2f18166198ef?w=400&h=400&fit=crop'
+      '/images/men-1.webp'
     ],
     Women: [
-      'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop'
+      '/images/women-2.webp',
+      '/images/women-category.webp'
     ],
-    Kids: [
-      'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1503454537195-1dcabb3ff4c8?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop'
+    Watches: [
+      'https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/1.webp',
+      'https://cdn.dummyjson.com/product-images/womens-watches/rolex-datejust-women/1.webp',
+      'https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/1.webp'
     ],
     Shoes: [
-      'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4da?w=400&h=400&fit=crop'
+      '/images/shoes-1.webp',
+      '/images/shoes-2.webp',
+      '/images/shoes-category.webp'
     ],
     Accessories: [
-      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop'
+      '/images/accessories-1.webp',
+      '/images/accessories-2.webp'
     ],
     Sale: [
-      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop'
+      '/images/sale-1.webp',
+      '/images/sale-3.webp'
     ]
   };
 
@@ -86,8 +82,12 @@ function Home() {
           display: 'block'
         }}>
           <img 
-            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=1200&fit=crop" 
+            src="/images/hero.webp" 
             alt="Fashion Model"
+            width={800}
+            height={1200}
+            fetchPriority="high"
+            loading="eager"
             style={{
               width: '100%',
               height: '100%',
@@ -240,11 +240,11 @@ function Home() {
                 icon: '👗'
               },
               { 
-                name: 'Kids', 
-                image: categoryImages.Kids[currentImageIndex],
-                description: 'Fun & Comfortable Wear',
+                name: 'Watches', 
+                image: categoryImages.Watches[currentImageIndex],
+                description: 'Elegant Timepieces',
                 color: '#10b981',
-                icon: '🎈'
+                icon: '⌚'
               },
               { 
                 name: 'Shoes', 
@@ -296,6 +296,10 @@ function Home() {
                   <img 
                     src={category.image} 
                     alt={category.name}
+                    width={400}
+                    height={400}
+                    loading="lazy"
+                    fetchPriority="low"
                     style={{
                       width: '100%',
                       height: '100%',
@@ -412,97 +416,6 @@ function Home() {
                 </div>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-12 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-              Trusted by Fashion Lovers
-            </h2>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-pink-600 mb-1">10K+</div>
-              <div className="text-gray-600 text-sm">Happy Customers</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-pink-600 mb-1">500+</div>
-              <div className="text-gray-600 text-sm">Products</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-pink-600 mb-1">4.9★</div>
-              <div className="text-gray-600 text-sm">Average Rating</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-pink-600 mb-1">24/7</div>
-              <div className="text-gray-600 text-sm">Customer Support</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-              What Our Customers Say
-            </h2>
-          </div>
-          
-          <div className="grid grid-cols-2 gap-6" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem'}}>
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-yellow-400 mb-3">
-                ★★★★★
-              </div>
-              <p className="text-gray-600 mb-3 text-sm">"Amazing quality and fast shipping! The dress fits perfectly."</p>
-              <div className="flex items-center">
-                <div>
-                  <div className="font-semibold text-gray-900 text-sm">Sarah Johnson</div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-yellow-400 mb-3">
-                ★★★★★
-              </div>
-              <p className="text-gray-600 mb-3 text-sm">"Great customer service and easy returns. Will shop here again!"</p>
-              <div className="flex items-center">
-                <div>
-                  <div className="font-semibold text-gray-900 text-sm">Maria Chen</div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-yellow-400 mb-3">
-                ★★★★★
-              </div>
-              <p className="text-gray-600 mb-3 text-sm">"Love the variety of styles. Found the perfect outfit!"</p>
-              <div className="flex items-center">
-                <div>
-                  <div className="font-semibold text-gray-900 text-sm">Alex Lee</div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-              <div className="text-yellow-400 mb-3">
-                ★★★★★
-              </div>
-              <p className="text-gray-600 mb-3 text-sm">"Excellent shopping experience! Fast delivery and great quality products."</p>
-              <div className="flex items-center">
-                <div>
-                  <div className="font-semibold text-gray-900 text-sm">John Davis</div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
