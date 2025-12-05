@@ -227,42 +227,42 @@ function Home() {
             {[
               { 
                 name: 'Men', 
-                image: categoryImages.Men[currentImageIndex],
+                image: categoryImages.Men[currentImageIndex % categoryImages.Men.length],
                 description: 'Classic & Modern Styles',
                 color: '#3b82f6',
                 icon: '👔'
               },
               { 
                 name: 'Women', 
-                image: categoryImages.Women[currentImageIndex],
+                image: categoryImages.Women[currentImageIndex % categoryImages.Women.length],
                 description: 'Elegant & Trendy Fashion',
                 color: '#ec4899',
                 icon: '👗'
               },
               { 
                 name: 'Watches', 
-                image: categoryImages.Watches[currentImageIndex],
+                image: categoryImages.Watches[currentImageIndex % categoryImages.Watches.length],
                 description: 'Elegant Timepieces',
                 color: '#10b981',
                 icon: '⌚'
               },
               { 
                 name: 'Shoes', 
-                image: categoryImages.Shoes[currentImageIndex],
+                image: categoryImages.Shoes[currentImageIndex % categoryImages.Shoes.length],
                 description: 'Step Out in Style',
                 color: '#8b5cf6',
                 icon: '👟'
               },
               { 
                 name: 'Accessories', 
-                image: categoryImages.Accessories[currentImageIndex],
+                image: categoryImages.Accessories[currentImageIndex % categoryImages.Accessories.length],
                 description: 'Complete Your Look',
                 color: '#f59e0b',
                 icon: '💍'
               },
               { 
                 name: 'Sale', 
-                image: categoryImages.Sale[currentImageIndex],
+                image: categoryImages.Sale[currentImageIndex % categoryImages.Sale.length],
                 description: 'Amazing Deals!',
                 color: '#ef4444',
                 icon: '🔥'
